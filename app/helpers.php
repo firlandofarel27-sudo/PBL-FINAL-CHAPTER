@@ -96,10 +96,18 @@ function asset(string $path): string
 
 /**
  * URL berkas unggahan berdasarkan nama berkas di database.
+ *
+ * Bila berkas sudah tidak ada di folder unggahan (misalnya terhapus
+ * manual), fungsi ini mengembalikan null supaya tampilan memakai
+ * placeholder, bukan gambar rusak.
  */
 function upload_url(?string $file): ?string
 {
     if ($file === null || $file === '') {
+        return null;
+    }
+
+    if (!is_file((string) config('app.upload.dir') . '/' . basename($file))) {
         return null;
     }
 
