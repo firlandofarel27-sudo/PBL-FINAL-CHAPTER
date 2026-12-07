@@ -75,8 +75,9 @@ $bawah  = array_slice($menu, 0, 5);
         <div class="side-bottom">
             <div class="profile-mini">
                 <div class="avatar">
-                    <?php if (!empty($user['foto_profil'])): ?>
-                        <img src="<?= e((string) upload_url($user['foto_profil'])) ?>"
+                    <?php $fotoProfil = upload_url($user['foto_profil'] ?? null); ?>
+                    <?php if ($fotoProfil !== null): ?>
+                        <img src="<?= e($fotoProfil) ?>"
                              alt="Foto profil <?= e($user['nama_lengkap'] ?? '') ?>">
                     <?php else: ?>
                         <?= e(initials((string) ($user['nama_lengkap'] ?? 'Pengguna'))) ?>
