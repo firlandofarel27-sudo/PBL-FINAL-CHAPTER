@@ -59,6 +59,7 @@ final class BarangController extends Controller
         $this->view('barang/show', [
             'title'     => $barang['nama_barang'] . ' · TITIPIN',
             'active'    => 'katalog',
+            'tab'       => 'barang',
             'barang'    => $barang,
             'klaim'     => $barang['jenis'] === 'Found' ? Klaim::pendingForItem((int) $barang['id_barang']) : [],
             'bisaKlaim' => $this->bisaKlaim($barang, $nim),
