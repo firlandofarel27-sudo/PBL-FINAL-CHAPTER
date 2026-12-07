@@ -104,9 +104,10 @@ $ditolak = $status === 'Ditolak';
             </div>
         </div>
 
-        <?php if (!empty($klaim['bukti_kepemilikan'])): ?>
+        <?php $bukti = upload_url($klaim['bukti_kepemilikan'] ?? null); ?>
+        <?php if ($bukti !== null): ?>
             <a class="btn outline full" style="margin-top:10px"
-               href="<?= e((string) upload_url($klaim['bukti_kepemilikan'])) ?>" target="_blank" rel="noopener">
+               href="<?= e($bukti) ?>" target="_blank" rel="noopener">
                 Lihat bukti kepemilikan
             </a>
         <?php endif; ?>
