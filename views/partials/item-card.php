@@ -30,6 +30,7 @@ $tempat  = trim((string) ($item['nama_lokasi'] ?? '') . ' · ' . (string) ($item
 $tanggal = $isBarang ? $item['tanggal'] : $item['tanggal_lapor'];
 $kode    = $isBarang ? 'TP-' . $id : 'FS-' . $id;
 $tautan  = url(($isBarang ? '/laporan/barang/' : '/laporan/fasilitas/') . $id);
+$foto    = upload_url($item['foto'] ?? null);
 $bisaKlaim = $bisaKlaim ?? ($isBarang && $jenis === 'Found' && $status === 'Tersedia');
 
 $badgeKls = match (true) {
@@ -48,7 +49,7 @@ $detail = [
     'tempat'     => $tempat === '' ? 'Lokasi belum diisi' : $tempat,
     'tanggal'    => tanggal_id($tanggal === null ? null : (string) $tanggal),
     'deskripsi'  => (string) ($isBarang ? ($item['deskripsi'] ?? '') : ($item['deskripsi_kerusakan'] ?? '')),
-    'foto'       => upload_url($item['foto'] ?? null),
+    'foto'       => $foto,
     'pelapor'    => Auth::check() ? (string) ($item['nama_pelapor'] ?? '-') : null,
     'tautan'     => $tautan,
     'klaim'      => $bisaKlaim ? url('/klaim/baru/' . $id) : null,
@@ -57,8 +58,8 @@ $detail = [
 ?>
 <article class="item-card">
     <div class="item-photo">
-        <?php if (!empty($item['foto'])): ?>
-            <img class="item-photo-img" src="<?= e((string) upload_url($item['foto'])) ?>" alt="<?= e($nama) ?>">
+        <?php if ($foto !== null): ?>
+            <img class="item-photo-img" src="<?= e($foto) ?>" alt="<?= e($nama) ?>">
         <?php else: ?>
             <div class="item-photo-icon <?= e($ikonKls) ?>"><?= e($ikon) ?></div>
         <?php endif; ?>
@@ -89,6 +90,7 @@ $detail = [
 
             <div style="display:flex;gap:6px">
                 <button class="btn small outline" type="button"
+                        data-fallback="<?= e($tautan) ?>"
                         data-detail="<?= e(json_encode($detail, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>">
                     Detail
                 </button>
