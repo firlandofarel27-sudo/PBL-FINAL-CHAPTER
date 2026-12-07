@@ -26,6 +26,7 @@ final class FasilitasController extends Controller
         $this->view('fasilitas/show', [
             'title'     => $fasilitas['nama_fasilitas'] . ' · TITIPIN',
             'active'    => 'katalog',
+            'tab'       => 'fasilitas',
             'fasilitas' => $fasilitas,
         ], $this->layout());
     }
