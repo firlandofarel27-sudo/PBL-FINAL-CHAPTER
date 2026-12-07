@@ -25,8 +25,9 @@ $tempat = trim((string) ($fasilitas['nama_lokasi'] ?? '') . ' · ' . (string) ($
             </span>
         </div>
 
-        <?php if (!empty($fasilitas['foto'])): ?>
-            <img class="detail-photo" src="<?= e((string) upload_url($fasilitas['foto'])) ?>"
+        <?php $foto = upload_url($fasilitas['foto'] ?? null); ?>
+        <?php if ($foto !== null): ?>
+            <img class="detail-photo" src="<?= e($foto) ?>"
                  alt="Foto <?= e($fasilitas['nama_fasilitas']) ?>">
         <?php endif; ?>
 
