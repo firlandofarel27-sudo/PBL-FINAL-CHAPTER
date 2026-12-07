@@ -68,9 +68,10 @@ $status = $klaim === null ? '' : (string) $klaim['status_klaim'];
                     </div>
                 <?php endif; ?>
 
-                <?php if (!empty($klaim['bukti_kepemilikan'])): ?>
+                <?php $bukti = upload_url($klaim['bukti_kepemilikan'] ?? null); ?>
+                <?php if ($bukti !== null): ?>
                     <a class="btn outline small" style="margin-top:8px"
-                       href="<?= e((string) upload_url($klaim['bukti_kepemilikan'])) ?>"
+                       href="<?= e($bukti) ?>"
                        target="_blank" rel="noopener">Lihat bukti kepemilikan</a>
                 <?php endif; ?>
 
