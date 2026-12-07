@@ -725,7 +725,10 @@ html.sidebar-collapsed .collapse-icon { transform: rotate(180deg); }
   position: relative;
 }
 
-.item-photo .status { position: absolute; top: 12px; left: 12px; }
+/* Posisi badge diatur oleh .item-type-badge dan .item-status-badge;
+   aturan lama yang memaksa setiap .status ke kiri atas membuat badge
+   status menumpuk di atas badge jenis. */
+.item-photo > .status { position: absolute; top: 12px; left: 12px; }
 
 .item-body { padding: 15px; }
 .item-body h3 { font-size: 13px; margin: 0 0 7px; }
