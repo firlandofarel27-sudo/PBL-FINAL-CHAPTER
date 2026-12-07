@@ -20,8 +20,9 @@ declare(strict_types=1);
 <section class="panel profil-head">
     <div class="profil-identitas">
         <div class="avatar avatar-lg">
-            <?php if (!empty($user['foto_profil'])): ?>
-                <img src="<?= e((string) upload_url($user['foto_profil'])) ?>" alt="Foto profil">
+            <?php $fotoProfil = upload_url($user['foto_profil'] ?? null); ?>
+            <?php if ($fotoProfil !== null): ?>
+                <img src="<?= e($fotoProfil) ?>" alt="Foto profil">
             <?php else: ?>
                 <?= e(initials((string) $user['nama_lengkap'])) ?>
             <?php endif; ?>
@@ -129,8 +130,9 @@ declare(strict_types=1);
 
             <div class="profil-foto">
                 <div class="avatar avatar-xl">
-                    <?php if (!empty($user['foto_profil'])): ?>
-                        <img src="<?= e((string) upload_url($user['foto_profil'])) ?>" alt="Foto profil">
+                    <?php $fotoProfil = upload_url($user['foto_profil'] ?? null); ?>
+                    <?php if ($fotoProfil !== null): ?>
+                        <img src="<?= e($fotoProfil) ?>" alt="Foto profil">
                     <?php else: ?>
                         <?= e(initials((string) $user['nama_lengkap'])) ?>
                     <?php endif; ?>
