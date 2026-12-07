@@ -13,11 +13,17 @@ use App\Core\Session;
  * @var string  $title
  * @var string  $content
  * @var string  $active
+ * @var string  $tab
  */
 
 $sukses = Session::pull('success');
 $gagal  = Session::pull('error');
 $aktif  = $active ?? '';
+$tabAktif = $tab ?? '';
+
+/* Tab katalog menentukan tautan mana di navigasi atas yang disorot. */
+$navBarang    = $aktif === 'katalog' && $tabAktif !== 'fasilitas';
+$navFasilitas = $aktif === 'katalog' && $tabAktif === 'fasilitas';
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -40,8 +46,10 @@ $aktif  = $active ?? '';
     </a>
 
     <nav class="public-nav" aria-label="Navigasi publik">
-        <a href="<?= url('/katalog') ?>" class="<?= $aktif === 'katalog' ? 'active' : '' ?>">Barang</a>
-        <a href="<?= url('/katalog?tab=fasilitas') ?>">Kerusakan Fasilitas</a>
+        <a href="<?= url('/katalog') ?>" class="<?= $navBarang ? 'active' : '' ?>"
+           <?= $navBarang ? 'aria-current="page"' : '' ?>>Barang</a>
+        <a href="<?= url('/katalog?tab=fasilitas') ?>" class="<?= $navFasilitas ? 'active' : '' ?>"
+           <?= $navFasilitas ? 'aria-current="page"' : '' ?>>Kerusakan Fasilitas</a>
     </nav>
 
     <div class="public-actions">
