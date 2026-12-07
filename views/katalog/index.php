@@ -23,11 +23,13 @@ $isBarang = $tab === 'barang';
 
 <div class="tab-bar">
     <a class="tab-btn<?= $isBarang ? ' active' : '' ?>"
-       href="<?= url('/katalog?tab=barang') ?>">
+       href="<?= url('/katalog?tab=barang') ?>"
+       <?= $isBarang ? 'aria-current="page"' : '' ?>>
         ◇ Barang Hilang &amp; Temuan
     </a>
     <a class="tab-btn<?= $isBarang ? '' : ' active' ?>"
-       href="<?= url('/katalog?tab=fasilitas') ?>">
+       href="<?= url('/katalog?tab=fasilitas') ?>"
+       <?= $isBarang ? '' : 'aria-current="page"' ?>>
         ⚡ Kerusakan Fasilitas
     </a>
 </div>
