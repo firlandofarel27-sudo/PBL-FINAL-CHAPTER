@@ -51,23 +51,34 @@ final class VerifikasiController extends Controller
     }
 
     /**
-     * Menyetujui klaim dengan kode redeem.
+     * Menyetujui klaim dengan kode redeem dan foto serah terima.
      */
     public function redeem(string $id, Request $request): void
     {
+        $kodeTiket = (string) $request->input('kode_tiket', '');
+        $kembali   = $kodeTiket === '' ? '/verifikasi' : '/verifikasi?kode=' . rawurlencode($kodeTiket);
+
         $data = $this->validate($request, static function ($validator): void {
             $validator->required('redeem_code', 'Kode redeem');
-        }, '/verifikasi');
+        }, $kembali);
+
+        $file = $request->file('bukti_serah_terima');
+
+        if ($file === null) {
+            $this->error('Foto serah terima wajib diunggah: foto pengambil barang bersama petugas/satpam.');
+            $this->redirect($kembali);
+        }
 
         try {
             $klaim = ClaimService::redeem(
                 $this->id($id),
                 (string) $data['redeem_code'],
-                (string) Auth::id()
+                (string) Auth::id(),
+                $file
             );
         } catch (AppException $e) {
             $this->error($e->getMessage());
-            $this->back('/verifikasi');
+            $this->redirect($kembali);
         }
 
         $this->success(
@@ -75,5 +86,35 @@ final class VerifikasiController extends Controller
         );
 
         $this->redirect('/verifikasi');
+    }
+
+    /**
+     * Menolak klaim dari halaman verifikasi.
+     */
+    public function reject(string $id, Request $request): void
+    {
+        $kodeTiket = (string) $request->input('kode_tiket', '');
+        $kembali   = $kodeTiket === '' ? '/verifikasi' : '/verifikasi?kode=' . rawurlencode($kodeTiket);
+
+        $data = $this->validate($request, static function ($validator): void {
+            $validator
+                ->required('alasan_penolakan', 'Alasan penolakan')
+                ->max('alasan_penolakan', 'Alasan penolakan', 255);
+        }, $kembali);
+
+        try {
+            $klaim = ClaimService::reject(
+                $this->id($id),
+                (string) $data['alasan_penolakan'],
+                (string) Auth::id()
+            );
+        } catch (AppException $e) {
+            $this->error($e->getMessage());
+            $this->redirect($kembali);
+        }
+
+        $this->success('Klaim ' . $klaim['kode_tiket'] . ' ditolak. Barang tetap tersedia untuk pengklaim lain.');
+
+        $this->redirect($kembali);
     }
 }
