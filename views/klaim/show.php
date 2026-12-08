@@ -112,6 +112,21 @@ $ditolak = $status === 'Ditolak';
             </a>
         <?php endif; ?>
 
+        <?php $serah = upload_url($klaim['bukti_serah_terima'] ?? null); ?>
+        <?php if ($serah !== null): ?>
+            <div style="margin-top:14px">
+                <div class="meta-label">FOTO SERAH TERIMA</div>
+                <a href="<?= e($serah) ?>" target="_blank" rel="noopener">
+                    <img class="detail-photo" style="max-height:200px;border-radius:8px;margin-top:6px"
+                         src="<?= e($serah) ?>"
+                         alt="Foto serah terima <?= e((string) $klaim['kode_tiket']) ?>">
+                </a>
+                <p class="muted" style="font-size:10px;margin:6px 0 0">
+                    Diambil saat barang diserahkan: pengambil bersama petugas/satpam.
+                </p>
+            </div>
+        <?php endif; ?>
+
         <?php if (App\Core\Auth::is('Admin', 'Super Admin') && $status === 'Diajukan'): ?>
             <a class="btn primary full" style="margin-top:10px"
                href="<?= url('/verifikasi?kode=' . rawurlencode((string) $klaim['kode_tiket'])) ?>">
