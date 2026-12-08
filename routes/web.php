@@ -41,6 +41,7 @@ $router->get('/klaim/{id}', 'KlaimController@show', ['auth']);
 $router->get('/verifikasi', 'VerifikasiController@index', ['role:Admin,Super Admin']);
 $router->post('/verifikasi', 'VerifikasiController@lookup', ['role:Admin,Super Admin']);
 $router->post('/klaim/{id}/redeem', 'VerifikasiController@redeem', ['role:Admin,Super Admin']);
+$router->post('/verifikasi/{id}/tolak', 'VerifikasiController@reject', ['role:Admin,Super Admin']);
 
 /* --- Profil ----------------------------------------------------------- */
 $router->get('/profil', 'ProfilController@edit', ['auth']);
