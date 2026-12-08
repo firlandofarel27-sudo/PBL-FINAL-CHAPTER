@@ -14,7 +14,7 @@ $status = $klaim === null ? '' : (string) $klaim['status_klaim'];
 ?>
 <?= App\Core\View::capture('partials/page-heading', [
     'judul' => 'Verifikasi klaim',
-    'sub'   => 'Periksa kode tiket lalu cocokkan kode redeem sebelum penyerahan barang.',
+    'sub'   => 'Periksa kode tiket, cocokkan kode redeem, lalu ambil foto serah terima sebelum penyerahan barang.',
     'aksi'  => '<a class="btn outline" href="' . url('/admin/klaim') . '">Semua klaim</a>',
 ]) ?>
 
@@ -77,8 +77,9 @@ $status = $klaim === null ? '' : (string) $klaim['status_klaim'];
 
                 <?php if ($status === 'Diajukan'): ?>
                     <form method="post" action="<?= url('/klaim/' . (int) $klaim['id_klaim'] . '/redeem') ?>"
-                          style="margin-top:14px">
+                          enctype="multipart/form-data" style="margin-top:14px">
                         <?= csrf_field() ?>
+                        <input type="hidden" name="kode_tiket" value="<?= e((string) $klaim['kode_tiket']) ?>">
 
                         <div class="field">
                             <?php $panjangKode = (int) config('app.redeem.length', 5); ?>
@@ -92,10 +93,61 @@ $status = $klaim === null ? '' : (string) $klaim['status_klaim'];
                             <?php endif; ?>
                         </div>
 
+                        <div class="field" style="margin-top:14px">
+                            <label for="bukti_serah_terima">Foto serah terima *</label>
+                            <p class="muted" style="font-size:10px;margin:0 0 8px">
+                                Wajib: foto pengambil barang <b>bersama petugas/satpam yang menyerahkan barang</b>.
+                                Foto ini menjadi bukti kuat bila terjadi kekeliruan barang. PNG/JPG maks 5 MB.
+                            </p>
+                            <div class="upload">
+                                <label class="upload-trigger" for="bukti_serah_terima">
+                                    <div class="upload-icon">＋</div>
+                                    <b style="font-size:12px">Pilih foto serah terima</b>
+                                    <small>Wajib · pengambil + petugas + barang terlihat jelas</small>
+                                </label>
+                                <input type="file" accept="image/jpeg,image/png" id="bukti_serah_terima"
+                                       name="bukti_serah_terima" required
+                                       data-preview="#serahPreviewContainer" data-max-mb="5">
+                                <div id="serahPreviewContainer"></div>
+                            </div>
+                            <?php if (error_for('bukti_serah_terima')): ?>
+                                <p class="field-error"><?= e((string) error_for('bukti_serah_terima')) ?></p>
+                            <?php endif; ?>
+                        </div>
+
                         <button class="btn primary full" style="margin-top:12px" type="submit">
                             Konfirmasi serah terima →
                         </button>
                     </form>
+
+                    <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">
+                        <details <?= error_for('alasan_penolakan') !== null ? 'open' : '' ?>>
+                            <summary style="cursor:pointer;font-size:11px;font-weight:700;color:#a13328">
+                                Tolak klaim ini
+                            </summary>
+
+                            <form method="post" action="<?= url('/verifikasi/' . (int) $klaim['id_klaim'] . '/tolak') ?>"
+                                  style="margin-top:10px"
+                                  onsubmit="return confirm('Tolak klaim ini? Barang tetap tersedia untuk pengklaim lain.')">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="kode_tiket" value="<?= e((string) $klaim['kode_tiket']) ?>">
+
+                                <div class="field">
+                                    <label for="alasan_penolakan">Alasan penolakan *</label>
+                                    <textarea id="alasan_penolakan" name="alasan_penolakan" required maxlength="255"
+                                              placeholder="Contoh: ciri khusus tidak cocok dengan barang, atau identitas pengklaim tidak sesuai."><?= e(old('alasan_penolakan')) ?></textarea>
+                                    <?php if (error_for('alasan_penolakan')): ?>
+                                        <p class="field-error"><?= e((string) error_for('alasan_penolakan')) ?></p>
+                                    <?php endif; ?>
+                                </div>
+
+                                <button class="btn outline full" style="margin-top:10px;color:#a13328;border-color:#f5c6c3"
+                                        type="submit">
+                                    Tolak klaim
+                                </button>
+                            </form>
+                        </details>
+                    </div>
                 <?php elseif ($status === 'Ditolak'): ?>
                     <div class="alert alert-error" style="margin-top:12px">
                         <?= e((string) ($klaim['alasan_penolakan'] ?? 'Klaim ditolak.')) ?>
@@ -104,6 +156,15 @@ $status = $klaim === null ? '' : (string) $klaim['status_klaim'];
                     <div class="alert alert-success" style="margin-top:12px">
                         Klaim sudah disetujui pada <?= e(tanggal_jam_id((string) $klaim['redeem_used_at'])) ?>.
                     </div>
+
+                    <?php $serah = upload_url($klaim['bukti_serah_terima'] ?? null); ?>
+                    <?php if ($serah !== null): ?>
+                        <div style="margin-top:12px">
+                            <div class="meta-label">FOTO SERAH TERIMA</div>
+                            <img class="detail-photo" style="max-height:220px;border-radius:8px;margin-top:6px"
+                                 src="<?= e($serah) ?>" alt="Foto serah terima <?= e((string) $klaim['kode_tiket']) ?>">
+                        </div>
+                    <?php endif; ?>
                 <?php endif; ?>
             </div>
         <?php endif; ?>
@@ -131,8 +192,16 @@ $status = $klaim === null ? '' : (string) $klaim['status_klaim'];
         <div class="action-row">
             <div class="mini-icon">3</div>
             <div class="action-copy">
-                <b>Konfirmasi serah terima</b>
-                <small>Masukkan kode redeem 5 karakter; barang otomatis ditandai Selesai.</small>
+                <b>Foto serah terima</b>
+                <small>Wajib memotret pengambil barang bersama petugas/satpam yang menyerahkan barang.</small>
+            </div>
+        </div>
+
+        <div class="action-row">
+            <div class="mini-icon">4</div>
+            <div class="action-copy">
+                <b>Konfirmasi atau tolak</b>
+                <small>Masukkan kode redeem untuk menyelesaikan, atau tolak dengan alasan bila tidak cocok.</small>
             </div>
         </div>
     </section>
