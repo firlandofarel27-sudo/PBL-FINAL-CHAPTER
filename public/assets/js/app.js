@@ -33,10 +33,19 @@
     }
 
     /* --- 2. Pratinjau foto sebelum dikirim --- */
-    var inputFoto = document.getElementById('foto');
-    var wadah = document.getElementById('photoPreviewContainer');
+    /* Setiap input file dengan data-preview="#id" mendapat pratinjau.
+       data-max-mb membatasi ukuran di sisi klien (server tetap memeriksa). */
+    var inputPratinjau = document.querySelectorAll('input[type="file"][data-preview]');
 
-    if (inputFoto && wadah) {
+    Array.prototype.forEach.call(inputPratinjau, function (inputFoto) {
+        var wadah = document.querySelector(inputFoto.getAttribute('data-preview'));
+
+        if (!wadah) {
+            return;
+        }
+
+        var maksMb = parseFloat(inputFoto.getAttribute('data-max-mb') || '2');
+
         inputFoto.addEventListener('change', function () {
             wadah.innerHTML = '';
 
@@ -46,8 +55,8 @@
                 return;
             }
 
-            if (berkas.size > 2 * 1024 * 1024) {
-                wadah.innerHTML = '<p class="field-error">Ukuran foto melebihi 2 MB.</p>';
+            if (berkas.size > maksMb * 1024 * 1024) {
+                wadah.innerHTML = '<p class="field-error">Ukuran foto melebihi ' + maksMb + ' MB.</p>';
                 inputFoto.value = '';
 
                 return;
@@ -82,7 +91,7 @@
 
             pembaca.readAsDataURL(berkas);
         });
-    }
+    });
 
     /* --- 3. Sidebar: laci di layar kecil, ringkas/lebar di desktop --- */
     var tombolMenu = document.getElementById('menuBtn');
