@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Controllers\Admin;
 
 use App\Controllers\Controller;
+use App\Core\AppException;
+use App\Core\Auth;
 use App\Core\Request;
 use App\Models\Klaim;
+use App\Services\ClaimService;
 use App\Services\UploadService;
 
 /**
@@ -41,22 +44,15 @@ final class KlaimAdminController extends Controller
 
     public function reject(string $id, Request $request): void
     {
-        $klaim = Klaim::find($this->id($id));
-
-        if ($klaim === null) {
-            $this->error('Klaim tidak ditemukan.');
-            $this->redirect('/admin/klaim');
-        }
-
-        if ($klaim['status_klaim'] === 'Disetujui') {
-            $this->error('Klaim yang sudah disetujui tidak dapat ditolak.');
-            $this->redirect('/admin/klaim');
-        }
-
-        $alasan = (string) $request->input('alasan_penolakan', '');
+        $alasan = trim((string) $request->input('alasan_penolakan', ''));
         $alasan = $alasan === '' ? 'Ditolak oleh admin.' : $alasan;
 
-        Klaim::reject((int) $klaim['id_klaim'], $alasan);
+        try {
+            $klaim = ClaimService::reject($this->id($id), $alasan, (string) Auth::id());
+        } catch (AppException $e) {
+            $this->error($e->getMessage());
+            $this->redirect('/admin/klaim');
+        }
 
         $this->success('Klaim ' . $klaim['kode_tiket'] . ' ditolak.');
 
