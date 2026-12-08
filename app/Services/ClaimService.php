@@ -117,13 +117,22 @@ final class ClaimService
      * Barang langsung ditandai Selesai dan klaim pending lain pada barang
      * yang sama otomatis ditolak.
      *
+     * Foto serah terima wajib: memperlihatkan pengambil barang bersama
+     * petugas/satpam yang menyerahkan barang, sebagai bukti kuat bila
+     * terjadi kekeliruan barang di kemudian hari.
+     *
+     * @param  array{name: string, type: string, tmp_name: string, error: int, size: int}  $file
      * @return array<string, mixed>
      *
-     * @throws AppException Bila kode salah, kedaluwarsa, atau barang sudah diambil.
+     * @throws AppException Bila kode salah, kedaluwarsa, foto tidak ada, atau barang sudah diambil.
      */
-    public static function redeem(int $claimId, string $code, string $adminNim): array
+    public static function redeem(int $claimId, string $code, string $adminNim, array $file): array
     {
         Klaim::expire();
+
+        if (($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+            throw new AppException('Foto serah terima wajib diunggah sebelum barang diserahkan.');
+        }
 
         $code = self::normalizeCode($code);
 
@@ -132,6 +141,7 @@ final class ClaimService
         }
 
         $pdo = Database::pdo();
+        $buktiSerah = null;
 
         try {
             $pdo->beginTransaction();
@@ -193,12 +203,15 @@ final class ClaimService
                 );
             }
 
+            $buktiSerah = UploadService::store($file, 'serah', 'klaim');
+
             $update = $pdo->prepare(
                 "UPDATE klaim
-                 SET status_klaim = 'Disetujui', admin_id = ?, redeem_used_at = NOW(), alasan_penolakan = NULL
+                 SET status_klaim = 'Disetujui', admin_id = ?, redeem_used_at = NOW(),
+                     bukti_serah_terima = ?, alasan_penolakan = NULL
                  WHERE id_klaim = ?"
             );
-            $update->execute([$adminNim, $claimId]);
+            $update->execute([$adminNim, $buktiSerah, $claimId]);
 
             $close = $pdo->prepare(
                 "UPDATE barang SET status = 'Selesai' WHERE id_barang = ? AND status = 'Tersedia'"
@@ -210,6 +223,77 @@ final class ClaimService
             }
 
             Klaim::rejectOthers((int) $klaim['item_id'], $claimId, 'Barang sudah diklaim pengguna lain.');
+
+            $pdo->commit();
+
+            return $klaim;
+        } catch (\Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            UploadService::delete($buktiSerah);
+
+            throw $e;
+        }
+    }
+
+    /**
+     * Menolak klaim dari halaman verifikasi dengan alasan yang tercatat.
+     *
+     * Barang tetap Tersedia sehingga pengklaim lain masih bisa diproses.
+     *
+     * @return array<string, mixed>
+     *
+     * @throws AppException Bila klaim sudah disetujui/ditolak atau alasan kosong.
+     */
+    public static function reject(int $claimId, string $reason, string $adminNim): array
+    {
+        Klaim::expire();
+
+        $reason = trim($reason);
+
+        if ($reason === '') {
+            throw new AppException('Alasan penolakan wajib diisi.');
+        }
+
+        $pdo = Database::pdo();
+
+        try {
+            $pdo->beginTransaction();
+
+            $stmt = $pdo->prepare(
+                'SELECT k.*, b.nama_barang
+                 FROM klaim k
+                 JOIN barang b ON b.id_barang = k.item_id
+                 WHERE k.id_klaim = ?
+                 FOR UPDATE OF k'
+            );
+            $stmt->execute([$claimId]);
+            $klaim = $stmt->fetch();
+
+            if (!$klaim) {
+                throw new AppException('Klaim tidak ditemukan.');
+            }
+
+            if ($klaim['status_klaim'] === 'Disetujui') {
+                throw new AppException('Klaim yang sudah disetujui tidak dapat ditolak.');
+            }
+
+            if ($klaim['status_klaim'] === 'Ditolak') {
+                throw new AppException('Klaim ini sudah ditolak sebelumnya.');
+            }
+
+            $update = $pdo->prepare(
+                "UPDATE klaim
+                 SET status_klaim = 'Ditolak', alasan_penolakan = ?, admin_id = ?
+                 WHERE id_klaim = ? AND status_klaim = 'Diajukan'"
+            );
+            $update->execute([$reason, $adminNim, $claimId]);
+
+            if ($update->rowCount() !== 1) {
+                throw new AppException('Status klaim sudah berubah. Muat ulang halaman verifikasi.');
+            }
 
             $pdo->commit();
 
