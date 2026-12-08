@@ -160,7 +160,8 @@ foreach ($lokasis as $lantai => $daftar) {
                     <b style="font-size:12px">Pilih atau seret foto ke sini</b>
                     <small>PNG, JPG, atau JPEG · Maks 2 MB</small>
                 </label>
-                <input type="file" accept="image/*" id="foto" name="foto">
+                <input type="file" accept="image/*" id="foto" name="foto"
+                       data-preview="#photoPreviewContainer" data-max-mb="2">
                 <div id="photoPreviewContainer"></div>
             </div>
         </div>
