@@ -97,6 +97,13 @@ declare(strict_types=1);
                         <td><?= e(sisa_waktu((string) $item['redeem_expires_at'])) ?></td>
                         <td>
                             <div class="table-actions">
+                                <?php $serah = upload_url($item['bukti_serah_terima'] ?? null); ?>
+                                <?php if ($serah !== null): ?>
+                                    <a class="btn small outline" href="<?= e($serah) ?>" target="_blank" rel="noopener">
+                                        Foto serah terima
+                                    </a>
+                                <?php endif; ?>
+
                                 <?php if ($item['status_klaim'] === 'Diajukan'): ?>
                                     <form method="post" action="<?= url('/admin/klaim/' . $id . '/tolak') ?>" class="inline-form">
                                         <?= csrf_field() ?>
