@@ -9,6 +9,7 @@ use App\Core\Request;
 use App\Models\Barang;
 use App\Models\Fasilitas;
 use App\Models\Klaim;
+use App\Services\ClaimService;
 
 /**
  * Riwayat dan detail laporan barang milik mahasiswa.
@@ -61,28 +62,12 @@ final class BarangController extends Controller
             'active'    => 'katalog',
             'tab'       => 'barang',
             'barang'    => $barang,
-            'klaim'     => $barang['jenis'] === 'Found' ? Klaim::pendingForItem((int) $barang['id_barang']) : [],
-            'bisaKlaim' => $this->bisaKlaim($barang, $nim),
+            'klaim'     => Klaim::pendingForItem((int) $barang['id_barang']),
+            'alasanKlaim' => ClaimService::alasanTidakBisaDiklaim(
+                $barang,
+                $nim,
+                Klaim::hasActiveClaim((int) $barang['id_barang'], $nim)
+            ),
         ], $this->layout());
-    }
-
-    /**
-     * Barang temuan yang masih tersedia dan bukan laporan pengguna sendiri.
-     *
-     * Pengunjung yang belum masuk juga melihat tombol klaim; tombol itu
-     * mengarah ke formulir klaim yang akan meminta login lebih dulu.
-     */
-    private function bisaKlaim(array $barang, ?string $nim): bool
-    {
-        if ($barang['jenis'] !== 'Found' || $barang['status'] !== 'Tersedia') {
-            return false;
-        }
-
-        if ($nim === null) {
-            return true;
-        }
-
-        return $barang['pelapor_id'] !== $nim
-            && !Klaim::hasActiveClaim((int) $barang['id_barang'], $nim);
     }
 }

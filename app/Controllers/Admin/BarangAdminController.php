@@ -58,7 +58,8 @@ final class BarangAdminController extends Controller
     }
 
     /**
-     * Memverifikasi laporan atau menutup laporan barang hilang.
+     * Memindahkan barang antar status: verifikasi, titip ke OB/satpam,
+     * atau tutup laporan.
      */
     public function updateStatus(string $id, Request $request): void
     {
@@ -70,19 +71,27 @@ final class BarangAdminController extends Controller
             $this->redirect('/admin/barang');
         }
 
-        if (!in_array($status, ['Menunggu Verifikasi', 'Tersedia', 'Selesai'], true)) {
-            $this->error('Status barang tidak valid.');
-            $this->redirect('/admin/barang');
-        }
+        /* Daftar status sah per jenis ada di config/app.php. Barang temuan
+           tidak ditawari `Selesai` (hanya lahir dari redeem) dan barang
+           hilang tidak ditawari `Tersedia` (barangnya belum tentu ada). */
+        $jenis = (string) $barang['jenis'];
 
-        if ($status === 'Selesai' && $barang['jenis'] === 'Found') {
-            $this->error('Barang temuan hanya bisa diselesaikan lewat verifikasi kode redeem pada klaim.');
+        if (!in_array($status, status_barang_opsi($jenis), true)) {
+            $this->error(
+                'Status "' . $status . '" tidak berlaku untuk '
+                . strtolower(jenis_label($jenis)) . '.'
+            );
             $this->redirect('/admin/barang');
         }
 
         Barang::updateStatus((int) $barang['id_barang'], $status);
 
-        $this->success('Status "' . $barang['nama_barang'] . '" diubah menjadi ' . $status . '.');
+        $tempat = tempat_ambil($status);
+
+        $this->success(
+            'Status "' . $barang['nama_barang'] . '" diubah menjadi ' . $status . '.'
+            . ($tempat === null ? '' : ' Barang bisa diklaim dan diambil di ' . $tempat . '.')
+        );
 
         $this->redirect('/admin/barang');
     }

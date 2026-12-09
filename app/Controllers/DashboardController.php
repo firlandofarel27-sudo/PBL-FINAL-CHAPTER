@@ -50,11 +50,13 @@ final class DashboardController extends Controller
     {
         $barang    = Barang::stats();
         $fasilitas = Fasilitas::stats();
+        $temuan    = Barang::tersedia(6);
 
         $this->view('beranda/publik', [
             'title'     => config('app.name') . ' · ' . config('app.tagline'),
             'active'    => 'beranda',
-            'temuan'    => Barang::tersedia(6),
+            'temuan'    => $temuan,
+            'klaimAktif' => [],
             'statistik' => [
                 'temuan'    => $barang['tersedia'],
                 'selesai'   => $barang['selesai'] + $fasilitas['selesai'],
@@ -69,11 +71,15 @@ final class DashboardController extends Controller
 
         Klaim::expire();
 
+        $temuan = Barang::tersedia(3);
+
         $this->view('dashboard/mahasiswa', [
             'title'    => 'Beranda · TITIPIN',
             'active'   => 'beranda',
             'stat'     => StatistikService::mahasiswa($nim),
-            'temuan'   => Barang::tersedia(3),
+            'temuan'   => $temuan,
+            'klaimAktif' => Klaim::activeItemIds($nim, array_column($temuan, 'id_barang')),
+            'jumlahTersedia' => Barang::tersediaCount(),
             'laporan'  => Barang::all(['pelapor' => $nim]),
             'klaim'    => Klaim::forClaimer($nim),
         ]);

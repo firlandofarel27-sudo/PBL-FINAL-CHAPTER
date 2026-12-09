@@ -12,6 +12,7 @@ declare(strict_types=1);
  * @var array<int, array<string, mixed>>  $items
  * @var array<int, array<string, mixed>>  $kategoris
  * @var array<int, array<string, mixed>>  $lokasis
+ * @var array<int, true>                  $klaimAktif  id barang yang sudah diklaim pengguna ini
  */
 
 $isBarang = $tab === 'barang';
@@ -80,6 +81,7 @@ $isBarang = $tab === 'barang';
             <?= App\Core\View::capture('partials/item-card', [
                 'item' => $item,
                 'kind' => $isBarang ? 'barang' : 'fasilitas',
+                'punyaKlaimAktif' => isset($klaimAktif[(int) ($item['id_barang'] ?? 0)]),
             ]) ?>
         <?php endforeach; ?>
     <?php endif; ?>

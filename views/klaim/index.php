@@ -22,7 +22,7 @@ declare(strict_types=1);
         </div>
 
         <div class="claim-result-box">
-            <div style="font-size:11px;color:var(--muted)">Kode redeem untuk petugas posko</div>
+            <div style="font-size:11px;color:var(--muted)">Kode redeem untuk petugas di tempat pengambilan</div>
             <div class="claim-code-display"><?= e((string) $kodeBaru['kode']) ?></div>
             <small style="color:var(--muted)">
                 Kode tiket <?= e((string) $kodeBaru['kode_tiket']) ?> ·
@@ -86,8 +86,13 @@ declare(strict_types=1);
                     <?= e((string) ($item['alasan_penolakan'] ?? 'Klaim ditolak.')) ?>
                 </div>
             <?php elseif (!$selesai): ?>
+                <?php $tempat = tempat_ambil((string) $item['status_barang']); ?>
                 <p class="muted" style="font-size:11px;margin:16px 0 6px">
-                    Tunjukkan kode redeem ke petugas posko sebelum masa berlaku habis:
+                    <?php if ($tempat !== null): ?>
+                        Tunjukkan kode redeem di <b><?= e($tempat) ?></b> sebelum masa berlaku habis:
+                    <?php else: ?>
+                        Menunggu petugas memindahkan barang ke OB/satpam. Sisa masa berlaku kode:
+                    <?php endif; ?>
                     <b><?= e(sisa_waktu((string) $item['redeem_expires_at'])) ?></b>
                 </p>
             <?php else: ?>

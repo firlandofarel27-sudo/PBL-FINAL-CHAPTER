@@ -100,6 +100,32 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Siklus status laporan barang
+    |--------------------------------------------------------------------------
+    |
+    | `status` menyatakan keberadaan barang, bukan jenis laporannya. Barang
+    | bisa diklaim hanya ketika statusnya menunjukkan barang sudah dipegang
+    | petugas — dan status itu sekaligus menentukan tempat pengambilannya.
+    |
+    */
+    'barang' => [
+        /* Status yang membuka klaim, beserta tempat redeem kode. */
+        'klaim' => [
+            'Tersedia'        => 'Posko penemuan Gedung Rektorat Lt. 1',
+            'Sudah di OB'     => 'OB (Office Boy) Gedung JTI',
+            'Sudah di Satpam' => 'Pos Satpam Utama JTI',
+        ],
+
+        /* Status sah per jenis, sekaligus urutan pilihan di dropdown admin.
+           `Selesai` untuk barang temuan hanya lahir dari redeem kode. */
+        'status' => [
+            'Found' => ['Menunggu Verifikasi', 'Tersedia', 'Sudah di OB', 'Sudah di Satpam'],
+            'Lost'  => ['Menunggu Verifikasi', 'Sudah di OB', 'Sudah di Satpam', 'Selesai'],
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Label tampilan untuk nilai enum database
     |--------------------------------------------------------------------------
     */
@@ -110,7 +136,9 @@ return [
         ],
         'status_barang' => [
             'Menunggu Verifikasi' => 'Menunggu verifikasi',
-            'Tersedia'            => 'Tersedia',
+            'Tersedia'            => 'Tersedia di posko',
+            'Sudah di OB'         => 'Sudah di OB',
+            'Sudah di Satpam'     => 'Sudah di satpam',
             'Selesai'             => 'Selesai',
         ],
         'status_fasilitas' => [

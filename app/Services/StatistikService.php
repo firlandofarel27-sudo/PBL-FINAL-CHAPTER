@@ -53,6 +53,8 @@ final class StatistikService
         return [
             'laporan'          => $barang['total'],
             'menunggu'         => $barang['menunggu'],
+            'siap_diambil'     => $barang['tersedia'],
+            'di_petugas'       => $barang['di_petugas'],
             'klaim_pending'    => Klaim::pendingCount(),
             'fasilitas_aktif'  => $fasilitas['dilaporkan'] + $fasilitas['proses'],
             'selesai'          => $barang['selesai'],

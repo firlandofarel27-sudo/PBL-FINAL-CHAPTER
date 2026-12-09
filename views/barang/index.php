@@ -11,7 +11,7 @@ declare(strict_types=1);
  * @var array<int, array<string, mixed>>  $fasilitas
  */
 
-$statusBarang = ['', 'Menunggu Verifikasi', 'Tersedia', 'Selesai'];
+$statusBarang = array_merge([''], status_barang_semua());
 $statusFasilitas = ['', 'Dilaporkan', 'Proses Perbaikan', 'Selesai'];
 ?>
 <?= App\Core\View::capture('partials/page-heading', [

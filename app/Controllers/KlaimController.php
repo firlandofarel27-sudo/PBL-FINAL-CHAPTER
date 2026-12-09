@@ -42,19 +42,15 @@ final class KlaimController extends Controller
             $this->redirect('/katalog');
         }
 
-        if ($barang['jenis'] !== 'Found' || $barang['status'] !== 'Tersedia') {
-            $this->error('Barang ini tidak sedang tersedia untuk diklaim.');
-            $this->redirect('/katalog');
-        }
+        $alasan = ClaimService::alasanTidakBisaDiklaim(
+            $barang,
+            $nim,
+            Klaim::hasActiveClaim((int) $barang['id_barang'], $nim)
+        );
 
-        if ($barang['pelapor_id'] === $nim) {
-            $this->error('Kamu tidak dapat mengklaim barang yang kamu laporkan sendiri.');
-            $this->redirect('/katalog');
-        }
-
-        if (Klaim::hasActiveClaim((int) $barang['id_barang'], $nim)) {
-            $this->error('Kamu sudah punya klaim aktif untuk barang ini.');
-            $this->redirect('/klaim');
+        if ($alasan !== null) {
+            $this->error($alasan);
+            $this->redirect(status_bisa_diklaim((string) $barang['status']) ? '/klaim' : '/katalog');
         }
 
         $this->view('klaim/create', [

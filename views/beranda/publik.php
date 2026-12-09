@@ -10,6 +10,7 @@ declare(strict_types=1);
  *
  * @var array<int, array<string, mixed>> $temuan
  * @var array<string, int>               $statistik
+ * @var array<int, true>                 $klaimAktif  selalu kosong untuk pengunjung
  */
 ?>
 <section class="public-hero">
@@ -30,9 +31,9 @@ declare(strict_types=1);
 <div class="stats stats-3">
     <article class="stat-card">
         <div class="stat-icon">◇</div>
-        <div class="stat-label">Barang tersedia</div>
+        <div class="stat-label">Siap diambil</div>
         <div class="stat-number"><?= (int) $statistik['temuan'] ?></div>
-        <div class="stat-note">Siap diklaim di posko</div>
+        <div class="stat-note">Di posko, OB, atau pos satpam</div>
     </article>
 
     <article class="stat-card">
@@ -64,7 +65,11 @@ declare(strict_types=1);
         </div>
     <?php else: ?>
         <?php foreach ($temuan as $item): ?>
-            <?= App\Core\View::capture('partials/item-card', ['item' => $item, 'kind' => 'barang']) ?>
+            <?= App\Core\View::capture('partials/item-card', [
+                'item' => $item,
+                'kind' => 'barang',
+                'punyaKlaimAktif' => isset($klaimAktif[(int) $item['id_barang']]),
+            ]) ?>
         <?php endforeach; ?>
     <?php endif; ?>
 </div>
@@ -93,8 +98,8 @@ declare(strict_types=1);
     <div class="action-row">
         <div class="mini-icon">3</div>
         <div class="action-copy">
-            <b>Bawa kode redeem ke posko</b>
-            <small>Petugas memverifikasi kode 5 karakter sebelum menyerahkan barang.</small>
+            <b>Bawa kode redeem ke OB atau pos satpam</b>
+            <small>Petugas memverifikasi kode 5 karakter sebelum menyerahkan barang. Tempatnya tertera di tiket klaim.</small>
         </div>
     </div>
 </section>

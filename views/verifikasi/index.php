@@ -54,8 +54,10 @@ $status = $klaim === null ? '' : (string) $klaim['status_klaim'];
                     tiket <?= e((string) $klaim['kode_tiket']) ?>
                 </p>
                 <p class="muted" style="font-size:11px;margin:0 0 4px">
-                    Status barang: <b><?= e((string) $klaim['status_barang']) ?></b> ·
-                    berlaku sampai <?= e(tanggal_jam_id((string) $klaim['redeem_expires_at'])) ?>
+                    Status barang: <b><?= e(status_label((string) $klaim['status_barang'], 'status_barang')) ?></b>
+                    <?php $tempatAmbil = tempat_ambil((string) $klaim['status_barang']); ?>
+                    <?= $tempatAmbil === null ? '' : '· ambil di <b>' . e($tempatAmbil) . '</b>' ?>
+                    · berlaku sampai <?= e(tanggal_jam_id((string) $klaim['redeem_expires_at'])) ?>
                     (<?= e(sisa_waktu((string) $klaim['redeem_expires_at'])) ?>)
                 </p>
 

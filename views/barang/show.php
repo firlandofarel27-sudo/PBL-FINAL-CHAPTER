@@ -7,7 +7,7 @@ declare(strict_types=1);
  *
  * @var array<string, mixed>             $barang
  * @var array<int, array<string, mixed>> $klaim
- * @var bool                             $bisaKlaim
+ * @var string|null                      $alasanKlaim  null bila barang boleh diklaim
  */
 
 $tempat = trim((string) ($barang['nama_lokasi'] ?? '') . ' · ' . (string) ($barang['lokasi_detail'] ?? ''), ' ·');
@@ -69,12 +69,15 @@ $tempat = trim((string) ($barang['nama_lokasi'] ?? '') . ' · ' . (string) ($bar
             <h2 style="font-size:15px">Status &amp; tindakan</h2>
         </div>
 
-        <?php if ($bisaKlaim): ?>
+        <?php $tempatAmbil = tempat_ambil((string) $barang['status']); ?>
+
+        <?php if ($alasanKlaim === null): ?>
             <div style="padding:12px;background:#edf8ff;border-radius:8px;border:1px solid #c7e4ff">
                 <b style="font-size:12px">Apakah ini barang kamu?</b>
                 <p style="font-size:11px;color:var(--muted);margin:6px 0 10px">
                     <?php if (App\Core\Auth::check()): ?>
-                        Ajukan klaim dengan bukti kepemilikan. Petugas akan memverifikasi kode redeem saat serah terima.
+                        Ajukan klaim dengan bukti kepemilikan. Setelah itu bawa kode redeem ke
+                        <b><?= e((string) $tempatAmbil) ?></b> untuk serah terima.
                     <?php else: ?>
                         Masuk dengan akun kampus dulu, lalu ajukan klaim dengan bukti kepemilikan.
                     <?php endif; ?>
@@ -83,9 +86,20 @@ $tempat = trim((string) ($barang['nama_lokasi'] ?? '') . ' · ' . (string) ($bar
                     ◈ <?= App\Core\Auth::check() ? 'Ajukan klaim barang ini' : 'Masuk untuk mengajukan klaim' ?>
                 </a>
             </div>
+        <?php else: ?>
+            <div style="padding:12px;background:#fff8e9;border-radius:8px;border:1px solid #f2d49b">
+                <b style="font-size:12px">Barang ini belum bisa diklaim</b>
+                <p style="font-size:11px;color:#7a4b06;margin:6px 0 0">
+                    <?= e($alasanKlaim) ?>
+                </p>
+                <?php if (App\Core\Auth::check()): ?>
+                    <a class="btn outline small" style="margin-top:10px"
+                       href="<?= url('/klaim') ?>">Lihat tiket klaim saya</a>
+                <?php endif; ?>
+            </div>
         <?php endif; ?>
 
-        <?php if ((string) $barang['jenis'] === 'Found' && App\Core\Auth::check()): ?>
+        <?php if (App\Core\Auth::check()): ?>
             <div class="action-row">
                 <div class="mini-icon">◈</div>
                 <div class="action-copy">
@@ -99,8 +113,12 @@ $tempat = trim((string) ($barang['nama_lokasi'] ?? '') . ' · ' . (string) ($bar
         <div class="action-row">
             <div class="mini-icon">⌖</div>
             <div class="action-copy">
-                <b>Posko penemuan</b>
-                <small>Gedung Rektorat Lt. 1 · Senin–Jumat 07.00–17.00</small>
+                <b>Tempat pengambilan</b>
+                <small>
+                    <?= $tempatAmbil === null
+                        ? 'Belum dititipkan ke petugas — status: ' . e(status_label((string) $barang['status'], 'status_barang'))
+                        : e($tempatAmbil) ?>
+                </small>
             </div>
         </div>
 

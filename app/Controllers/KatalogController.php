@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Core\Auth;
 use App\Core\Request;
 use App\Models\Barang;
 use App\Models\Fasilitas;
 use App\Models\Kategori;
+use App\Models\Klaim;
 use App\Models\Lokasi;
 
 /**
@@ -32,6 +34,16 @@ final class KatalogController extends Controller
             'lokasi'   => $lokasi,
         ], static fn (string $value): bool => $value !== '');
 
+        $items = $tab === 'barang'
+            ? Barang::all($filters)
+            : Fasilitas::all($filters);
+
+        /* Satu query untuk seluruh kartu, supaya tombol klaim tahu mana
+           yang sudah punya klaim aktif tanpa query per kartu. */
+        $klaimAktif = $tab === 'barang'
+            ? Klaim::activeItemIds(Auth::id(), array_column($items, 'id_barang'))
+            : [];
+
         $this->view('katalog/index', [
             'title'    => 'Katalog · TITIPIN',
             'active'   => 'katalog',
@@ -39,9 +51,8 @@ final class KatalogController extends Controller
             'keyword'  => $keyword,
             'kategori' => $kategori,
             'lokasi'   => $lokasi,
-            'items'    => $tab === 'barang'
-                ? Barang::all($filters)
-                : Fasilitas::all($filters),
+            'items'    => $items,
+            'klaimAktif' => $klaimAktif,
             'kategoris' => Kategori::all(),
             'lokasis'   => Lokasi::all(),
         ], $this->layout());

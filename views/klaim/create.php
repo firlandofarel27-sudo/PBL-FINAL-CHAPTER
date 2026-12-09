@@ -26,8 +26,11 @@ declare(strict_types=1);
                  alt="Foto <?= e($barang['nama_barang']) ?>">
         <?php endif; ?>
 
-        <p><b>Lokasi ditemukan:</b> <?= e((string) ($barang['nama_lokasi'] ?? '-')) ?></p>
+        <p><b>Lokasi dilaporkan:</b> <?= e((string) ($barang['nama_lokasi'] ?? '-')) ?></p>
         <p><b>Dilaporkan:</b> <?= e(tanggal_id((string) $barang['tanggal'])) ?></p>
+        <p><b>Tempat pengambilan:</b>
+            <b class="status blue"><?= e((string) tempat_ambil((string) $barang['status'])) ?></b>
+        </p>
         <p class="muted" style="font-size:11px">
             <?= nl2br(e((string) ($barang['deskripsi'] ?? '-'))) ?>
         </p>

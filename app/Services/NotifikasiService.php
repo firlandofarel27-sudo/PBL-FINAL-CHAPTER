@@ -54,7 +54,7 @@ final class NotifikasiService
             if ($klaim['status_klaim'] === 'Disetujui') {
                 $items[] = [
                     'judul'      => 'Klaim disetujui',
-                    'keterangan' => $barang . ' sudah bisa diambil di posko.',
+                    'keterangan' => $barang . ' sudah diserahterimakan.',
                     'tautan'     => '/klaim/' . (int) $klaim['id_klaim'],
                     'nada'       => 'green',
                 ];
@@ -82,10 +82,12 @@ final class NotifikasiService
         }
 
         foreach (Barang::all(['pelapor' => $nim]) as $barang) {
-            if ($barang['status'] === 'Tersedia') {
+            $tempat = tempat_ambil((string) $barang['status']);
+
+            if ($tempat !== null) {
                 $items[] = [
-                    'judul'      => 'Laporan diverifikasi',
-                    'keterangan' => (string) $barang['nama_barang'] . ' sudah tampil di katalog.',
+                    'judul'      => 'Barang siap diambil',
+                    'keterangan' => (string) $barang['nama_barang'] . ' ada di ' . $tempat . '.',
                     'tautan'     => '/laporan/barang/' . (int) $barang['id_barang'],
                     'nada'       => 'blue',
                 ];

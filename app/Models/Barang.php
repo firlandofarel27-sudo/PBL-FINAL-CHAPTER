@@ -7,9 +7,12 @@ namespace App\Models;
 /**
  * Laporan barang hilang (Lost) dan barang temuan (Found).
  *
- * Status mengikuti enum PostgreSQL `status_barang`: Menunggu Verifikasi,
- * Tersedia, Selesai. Kolom `prioritas` menandai laporan yang perlu
- * ditangani lebih dulu tanpa menambah nilai enum baru.
+ * `status` menyatakan keberadaan barang, bukan jenis laporan:
+ * Menunggu Verifikasi, Tersedia (ada di posko), Sudah di OB, Sudah di
+ * Satpam, Selesai. Barang bisa diklaim ketika statusnya salah satu dari
+ * tiga status "dipegang petugas" (lihat `config/app.php` → `barang.klaim`).
+ * Kolom `prioritas` menandai laporan yang perlu ditangani lebih dulu tanpa
+ * menambah nilai enum baru.
  */
 final class Barang extends Model
 {
@@ -119,15 +122,46 @@ final class Barang extends Model
     }
 
     /**
-     * Barang temuan yang siap diklaim.
+     * Barang yang siap diklaim: statusnya menunjukkan barang sudah
+     * dipegang petugas (`Tersedia`, `Sudah di OB`, `Sudah di Satpam`).
      *
      * @return array<int, array<string, mixed>>
      */
     public static function tersedia(int $limit = 6): array
     {
+        $status = array_keys((array) config('app.barang.klaim', []));
+
+        if ($status === []) {
+            return [];
+        }
+
+        $in = implode(', ', array_fill(0, count($status), '?'));
+
         return self::rows(
-            self::SELECT . " WHERE b.jenis = 'Found' AND b.status = 'Tersedia' ORDER BY b.tanggal DESC NULLS LAST, b.id_barang DESC LIMIT ?",
-            [$limit]
+            self::SELECT . " WHERE b.status IN ($in) ORDER BY b.tanggal DESC NULLS LAST, b.id_barang DESC LIMIT ?",
+            array_merge(array_values($status), [$limit])
+        );
+    }
+
+    /**
+     * Jumlah barang yang benar-benar siap diklaim.
+     *
+     * Dihitung langsung di database, bukan dari `count(tersedia())`, karena
+     * `tersedia()` memakai LIMIT sehingga angkanya akan terpotong.
+     */
+    public static function tersediaCount(): int
+    {
+        $status = array_keys((array) config('app.barang.klaim', []));
+
+        if ($status === []) {
+            return 0;
+        }
+
+        $in = implode(', ', array_fill(0, count($status), '?'));
+
+        return (int) self::scalar(
+            "SELECT count(*) FROM barang WHERE status IN ($in)",
+            array_values($status)
         );
     }
 
@@ -139,10 +173,14 @@ final class Barang extends Model
         $filter = $pelapor === null ? '' : ' WHERE pelapor_id = ?';
         $params = $pelapor === null ? [] : [$pelapor];
 
+        /* `tersedia` mengikuti status yang membuka klaim, bukan jenis
+           laporan: barang hilang yang sudah dititipkan ke OB/satpam juga
+           siap diambil pemiliknya. */
         $row = self::row(
             "SELECT count(*) AS total,
                     count(*) FILTER (WHERE status = 'Menunggu Verifikasi') AS menunggu,
-                    count(*) FILTER (WHERE status = 'Tersedia') AS tersedia,
+                    count(*) FILTER (WHERE status IN ('Tersedia', 'Sudah di OB', 'Sudah di Satpam')) AS tersedia,
+                    count(*) FILTER (WHERE status IN ('Sudah di OB', 'Sudah di Satpam')) AS di_petugas,
                     count(*) FILTER (WHERE status = 'Selesai') AS selesai,
                     count(*) FILTER (WHERE jenis = 'Lost') AS hilang,
                     count(*) FILTER (WHERE jenis = 'Found') AS temuan,

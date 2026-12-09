@@ -34,10 +34,6 @@ final class ClaimService
 
         $barang = self::availableItem($itemId, $claimerNim);
 
-        if (Klaim::hasActiveClaim($itemId, $claimerNim)) {
-            throw new AppException('Kamu sudah punya klaim aktif untuk barang ini.');
-        }
-
         $bukti = UploadService::store($file, 'bukti', 'klaim');
 
         $pdo = Database::pdo();
@@ -53,7 +49,7 @@ final class ClaimService
             $stmt->execute([$itemId]);
             $locked = $stmt->fetch();
 
-            if (!$locked || $locked['jenis'] !== 'Found' || $locked['status'] !== 'Tersedia') {
+            if (!$locked || !status_bisa_diklaim((string) $locked['status'])) {
                 throw new AppException('Barang tidak tersedia untuk diklaim saat ini.');
             }
 
@@ -190,7 +186,7 @@ final class ClaimService
                 throw new AppException('Bukti kepemilikan belum diunggah. Klaim tidak dapat disetujui.');
             }
 
-            if ($klaim['status_barang'] !== 'Tersedia') {
+            if (!status_bisa_diklaim((string) $klaim['status_barang'])) {
                 if ($klaim['status_barang'] === 'Selesai') {
                     Klaim::reject($claimId, 'Barang sudah diklaim pengguna lain.');
                     $pdo->commit();
@@ -199,7 +195,8 @@ final class ClaimService
                 }
 
                 throw new AppException(
-                    'Barang tidak tersedia untuk diserahkan. Status saat ini: ' . $klaim['status_barang'] . '.'
+                    'Barang tidak tersedia untuk diserahkan. Status saat ini: '
+                    . status_label((string) $klaim['status_barang'], 'status_barang') . '.'
                 );
             }
 
@@ -213,10 +210,14 @@ final class ClaimService
             );
             $update->execute([$adminNim, $buktiSerah, $claimId]);
 
+            /* Compare-and-swap: tutup hanya bila status masih sama dengan
+               yang dibaca di awal transaksi. Status bisa berupa `Tersedia`,
+               `Sudah di OB`, atau `Sudah di Satpam` — semuanya berarti
+               barang sudah dipegang petugas. */
             $close = $pdo->prepare(
-                "UPDATE barang SET status = 'Selesai' WHERE id_barang = ? AND status = 'Tersedia'"
+                "UPDATE barang SET status = 'Selesai' WHERE id_barang = ? AND status = ?"
             );
-            $close->execute([$klaim['item_id']]);
+            $close->execute([$klaim['item_id'], $klaim['status_barang']]);
 
             if ($close->rowCount() !== 1) {
                 throw new AppException('Barang gagal ditutup karena statusnya sudah berubah.');
@@ -338,6 +339,58 @@ final class ClaimService
     }
 
     /**
+     * Alasan sebuah barang tidak bisa diklaim oleh pengguna ini.
+     *
+     * Satu-satunya sumber aturan "boleh klaim atau tidak". Dipakai oleh
+     * `availableItem()` (melempar exception), kartu katalog, beranda, dan
+     * halaman detail, sehingga tombol klaim tidak mungkin berbeda antar
+     * halaman. Mengembalikan `null` bila barang boleh diklaim.
+     *
+     * Kelayakan ditentukan STATUS, bukan jenis: barang bisa diklaim ketika
+     * statusnya menunjukkan barang sudah dipegang petugas (`Tersedia`,
+     * `Sudah di OB`, `Sudah di Satpam`). Laporan kehilangan ikut bisa
+     * diklaim begitu barangnya dititipkan ke OB atau pos satpam.
+     *
+     * Pemeriksaan klaim aktif dilakukan pemanggil karena butuh query;
+     * hasilnya diteruskan lewat `$punyaKlaimAktif` agar fungsi ini tetap
+     * murni dan bisa dipanggil di dalam loop tanpa query per kartu.
+     *
+     * @param  array<string, mixed>  $barang
+     */
+    public static function alasanTidakBisaDiklaim(
+        array $barang,
+        ?string $nim,
+        bool $punyaKlaimAktif = false
+    ): ?string {
+        $status = (string) ($barang['status'] ?? '');
+        $jenis  = (string) ($barang['jenis'] ?? '');
+
+        if (!status_bisa_diklaim($status)) {
+            if ($status === 'Selesai') {
+                return 'Laporan ini sudah selesai dan tidak bisa diklaim lagi.';
+            }
+
+            if ($status === 'Menunggu Verifikasi' && $jenis === 'Lost') {
+                return 'Laporan kehilangan masih ditinjau petugas. Klaim dibuka setelah '
+                    . 'barangnya tercatat di OB atau pos satpam.';
+            }
+
+            return 'Barang belum bisa diklaim. Status saat ini: '
+                . status_label($status, 'status_barang') . '.';
+        }
+
+        if ($nim !== null && $nim !== '' && (string) ($barang['pelapor_id'] ?? '') === $nim) {
+            return 'Kamu tidak dapat mengklaim barang yang kamu laporkan sendiri.';
+        }
+
+        if ($punyaKlaimAktif) {
+            return 'Kamu sudah punya klaim aktif untuk barang ini.';
+        }
+
+        return null;
+    }
+
+    /**
      * Memastikan barang boleh diklaim oleh pengguna ini.
      *
      * @return array<string, mixed>
@@ -350,18 +403,14 @@ final class ClaimService
             throw new AppException('Barang tidak ditemukan.');
         }
 
-        if ($barang['jenis'] !== 'Found') {
-            throw new AppException('Hanya barang temuan yang dapat diklaim.');
-        }
+        $alasan = self::alasanTidakBisaDiklaim(
+            $barang,
+            $claimerNim,
+            Klaim::hasActiveClaim($itemId, $claimerNim)
+        );
 
-        if ($barang['status'] !== 'Tersedia') {
-            throw new AppException(
-                'Barang belum bisa diklaim. Status saat ini: ' . $barang['status'] . '.'
-            );
-        }
-
-        if ($barang['pelapor_id'] === $claimerNim) {
-            throw new AppException('Kamu tidak dapat mengklaim barang yang kamu laporkan sendiri.');
+        if ($alasan !== null) {
+            throw new AppException($alasan);
         }
 
         return $barang;

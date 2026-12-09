@@ -64,8 +64,10 @@ $awalan = $filterEkspor === '' ? '?' : '?' . $filterEkspor . '&';
 
     <select class="select" name="status" onchange="this.form.submit()">
         <option value="">Semua status</option>
-        <?php foreach (['Menunggu Verifikasi', 'Tersedia', 'Selesai'] as $opsi): ?>
-            <option value="<?= e($opsi) ?>" <?= $status === $opsi ? 'selected' : '' ?>><?= e($opsi) ?></option>
+        <?php foreach (status_barang_semua() as $opsi): ?>
+            <option value="<?= e($opsi) ?>" <?= $status === $opsi ? 'selected' : '' ?>>
+                <?= e(status_label($opsi, 'status_barang')) ?>
+            </option>
         <?php endforeach; ?>
     </select>
 
@@ -133,14 +135,17 @@ $awalan = $filterEkspor === '' ? '?' : '?' . $filterEkspor . '&';
                                     <form method="post" action="<?= url('/admin/barang/' . $id . '/status') ?>" class="inline-form">
                                         <?= csrf_field() ?>
                                         <select class="select select-sm" name="status">
-                                            <?php foreach (['Menunggu Verifikasi', 'Tersedia', 'Selesai'] as $opsi): ?>
-                                                <?php
-                                                $nonaktif = $opsi === 'Selesai' && (string) $item['jenis'] === 'Found';
-                                                ?>
+                                            <?php
+                                            /* Barang temuan: Tersedia di posko atau dititipkan ke
+                                               OB/satpam. Barang hilang: barangnya baru bisa dipindah
+                                               ke OB/satpam setelah ditemukan, dan laporan ditutup
+                                               dengan Selesai. */
+                                            $opsiStatus = status_barang_opsi((string) $item['jenis']);
+                                            ?>
+                                            <?php foreach ($opsiStatus as $opsi): ?>
                                                 <option value="<?= e($opsi) ?>"
-                                                    <?= $item['status'] === $opsi ? 'selected' : '' ?>
-                                                    <?= $nonaktif ? 'disabled' : '' ?>>
-                                                    <?= e($opsi) ?>
+                                                    <?= $item['status'] === $opsi ? 'selected' : '' ?>>
+                                                    <?= e(status_label($opsi, 'status_barang')) ?>
                                                 </option>
                                             <?php endforeach; ?>
                                         </select>

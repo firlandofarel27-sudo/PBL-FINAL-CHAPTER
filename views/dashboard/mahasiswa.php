@@ -11,6 +11,8 @@ use App\Core\Auth;
  * @var array<int, array<string, mixed>> $temuan
  * @var array<int, array<string, mixed>> $laporan
  * @var array<int, array<string, mixed>> $klaim
+ * @var array<int, true>               $klaimAktif  id barang yang sudah diklaim pengguna ini
+ * @var int                            $jumlahTersedia  total barang temuan siap diklaim
  */
 
 $user = Auth::user();
@@ -31,9 +33,9 @@ $user = Auth::user();
 
     <article class="stat-card">
         <div class="stat-icon">⌕</div>
-        <div class="stat-label">Barang Tersedia</div>
-        <div class="stat-number"><?= count($temuan) ?></div>
-        <div class="stat-note">Siap diklaim di posko</div>
+        <div class="stat-label">Siap Diambil</div>
+        <div class="stat-number"><?= (int) $jumlahTersedia ?></div>
+        <div class="stat-note">Ada di posko, OB, atau pos satpam</div>
     </article>
 
     <article class="stat-card">
@@ -67,7 +69,11 @@ $user = Auth::user();
                 </div>
             <?php else: ?>
                 <?php foreach ($temuan as $item): ?>
-                    <?= App\Core\View::capture('partials/item-card', ['item' => $item, 'kind' => 'barang']) ?>
+                    <?= App\Core\View::capture('partials/item-card', [
+                        'item' => $item,
+                        'kind' => 'barang',
+                        'punyaKlaimAktif' => isset($klaimAktif[(int) $item['id_barang']]),
+                    ]) ?>
                 <?php endforeach; ?>
             <?php endif; ?>
         </div>

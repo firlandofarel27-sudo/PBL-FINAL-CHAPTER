@@ -129,6 +129,12 @@ $persen = (float) $statistik['persen'];
             <div class="action-copy"><b>Menunggu verifikasi</b><small>Perlu ditindak</small></div>
             <span class="status"><?= (int) $statistik['barang']['menunggu'] ?></span>
         </div>
+
+        <div class="action-row">
+            <div class="mini-icon">⌖</div>
+            <div class="action-copy"><b>Di OB / pos satpam</b><small>Siap diambil pemilik</small></div>
+            <span class="status blue"><?= (int) $statistik['barang']['di_petugas'] ?></span>
+        </div>
     </section>
 
     <section class="panel">

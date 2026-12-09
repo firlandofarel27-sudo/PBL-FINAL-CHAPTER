@@ -235,11 +235,66 @@ function sisa_waktu(?string $expiresAt): string
 function status_class(string $status): string
 {
     return match ($status) {
-        'Selesai', 'Tersedia', 'Disetujui', 'Aktif' => 'green',
-        'Prioritas', 'Ditolak', 'Ditangguhkan'        => 'red',
-        'Diproses', 'Proses Perbaikan', 'Diajukan'    => 'blue',
-        default                                       => '',
+        'Selesai', 'Tersedia', 'Disetujui', 'Aktif'          => 'green',
+        'Prioritas', 'Ditolak', 'Ditangguhkan'                 => 'red',
+        'Sudah di OB', 'Sudah di Satpam',
+        'Diproses', 'Proses Perbaikan', 'Diajukan'             => 'blue',
+        default                                                => '',
     };
+}
+
+/**
+ * Apakah status barang membuka klaim.
+ *
+ * Satu-satunya pintu untuk pertanyaan "barang ini bisa diklaim atau
+ * tidak" dari sisi status. Daftar statusnya ada di `config/app.php`
+ * (`barang.klaim`) agar UI, validasi admin, dan ClaimService tidak
+ * pernah berbeda pendapat.
+ */
+function status_bisa_diklaim(string $status): bool
+{
+    return array_key_exists($status, (array) config('app.barang.klaim', []));
+}
+
+/**
+ * Tempat pengambilan barang untuk satu status, misalnya
+ * "OB (Office Boy) Gedung JTI". `null` bila status tidak membuka klaim.
+ */
+function tempat_ambil(string $status): ?string
+{
+    $tempat = config('app.barang.klaim.' . $status);
+
+    return is_string($tempat) && $tempat !== '' ? $tempat : null;
+}
+
+/**
+ * Pilihan status yang sah untuk satu jenis laporan.
+ *
+ * @return array<int, string>
+ */
+function status_barang_opsi(string $jenis): array
+{
+    $opsi = config('app.barang.status.' . $jenis, []);
+
+    return is_array($opsi) ? array_values($opsi) : [];
+}
+
+/**
+ * Seluruh status barang yang dikenal, tanpa duplikat.
+ *
+ * @return array<int, string>
+ */
+function status_barang_semua(): array
+{
+    $semua = [];
+
+    foreach ((array) config('app.barang.status', []) as $daftar) {
+        foreach ((array) $daftar as $status) {
+            $semua[$status] = true;
+        }
+    }
+
+    return array_keys($semua);
 }
 
 /**

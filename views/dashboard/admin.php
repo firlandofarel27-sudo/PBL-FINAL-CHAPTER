@@ -42,6 +42,13 @@ $persen = (int) round((int) $stat['selesai'] / $total * 100);
     </article>
 
     <article class="stat-card">
+        <div class="stat-icon">⌖</div>
+        <div class="stat-label">Siap Diambil</div>
+        <div class="stat-number"><?= (int) $stat['siap_diambil'] ?></div>
+        <div class="stat-note"><?= (int) $stat['di_petugas'] ?> di OB / pos satpam</div>
+    </article>
+
+    <article class="stat-card">
         <div class="stat-icon">✓</div>
         <div class="stat-label">Laporan Selesai</div>
         <div class="stat-number"><?= (int) $stat['selesai'] ?></div>

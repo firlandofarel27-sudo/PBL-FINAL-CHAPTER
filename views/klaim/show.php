@@ -27,7 +27,7 @@ $ditolak = $status === 'Ditolak';
         </div>
 
         <div class="claim-result-box">
-            <div style="font-size:11px;color:var(--muted)">Tunjukkan kode ini ke petugas posko</div>
+            <div style="font-size:11px;color:var(--muted)">Tunjukkan kode ini ke petugas</div>
             <div class="claim-code-display"><?= e((string) $kodeBaru['kode']) ?></div>
             <small style="color:var(--muted)">
                 Berlaku <?= (int) config('app.redeem.ttl_hours') ?> jam sejak klaim diajukan
@@ -77,8 +77,12 @@ $ditolak = $status === 'Ditolak';
                 Barang sudah diserahterimakan.
             </p>
         <?php else: ?>
+            <?php $tempat = tempat_ambil((string) $klaim['status_barang']); ?>
             <p class="muted" style="font-size:11px;margin-top:16px">
-                Menunggu serah terima di posko. Sisa masa berlaku kode:
+                <?= $tempat === null
+                    ? 'Menunggu petugas memindahkan barang ke OB/satpam.'
+                    : 'Menunggu serah terima di ' . e($tempat) . '.' ?>
+                Sisa masa berlaku kode:
                 <b><?= e(sisa_waktu((string) $klaim['redeem_expires_at'])) ?></b>.
             </p>
         <?php endif; ?>
@@ -101,17 +105,20 @@ $ditolak = $status === 'Ditolak';
             <div class="mini-icon">▤</div>
             <div class="action-copy">
                 <b><?= e((string) $klaim['nama_barang']) ?></b>
-                <small><?= e(jenis_label((string) $klaim['jenis'])) ?> · status barang: <?= e((string) $klaim['status_barang']) ?></small>
+                <small><?= e(jenis_label((string) $klaim['jenis'])) ?> · status barang: <?= e(status_label((string) $klaim['status_barang'], 'status_barang')) ?></small>
             </div>
         </div>
 
-        <div class="action-row">
-            <div class="mini-icon">⌖</div>
-            <div class="action-copy">
-                <b>Posko satpam</b>
-                <small>Gedung Rektorat Lt. 1 · Senin–Jumat 07.00–17.00</small>
+        <?php $tempatAmbil = tempat_ambil((string) $klaim['status_barang']); ?>
+        <?php if ($tempatAmbil !== null): ?>
+            <div class="action-row">
+                <div class="mini-icon">⌖</div>
+                <div class="action-copy">
+                    <b>Ambil di <?= e($tempatAmbil) ?></b>
+                    <small>Tunjukkan kode redeem ke petugas di tempat ini.</small>
+                </div>
             </div>
-        </div>
+        <?php endif; ?>
 
         <?php $bukti = upload_url($klaim['bukti_kepemilikan'] ?? null); ?>
         <?php if ($bukti !== null): ?>

@@ -99,6 +99,40 @@ final class Klaim extends Model
     }
 
     /**
+     * Kumpulan id barang yang sedang diklaim pengguna ini.
+     *
+     * Satu query untuk seluruh daftar, dipakai katalog dan beranda agar
+     * tidak menjalankan query per kartu.
+     *
+     * @param  array<int, int|string>  $itemIds
+     * @return array<int, true>  id barang => true
+     */
+    public static function activeItemIds(?string $nim, array $itemIds): array
+    {
+        if ($nim === null || $nim === '' || $itemIds === []) {
+            return [];
+        }
+
+        $ids = array_values(array_unique(array_map('intval', $itemIds)));
+        $in  = implode(', ', array_fill(0, count($ids), '?'));
+
+        $rows = self::rows(
+            "SELECT item_id FROM klaim
+             WHERE claimer_id = ? AND status_klaim = 'Diajukan'
+               AND item_id IN ($in)",
+            array_merge([$nim], $ids)
+        );
+
+        $set = [];
+
+        foreach ($rows as $row) {
+            $set[(int) $row['item_id']] = true;
+        }
+
+        return $set;
+    }
+
+    /**
      * Menutup klaim yang kode redeem-nya sudah lewat masa berlaku.
      *
      * Dijalankan malas (lazy) pada setiap request yang menyentuh klaim,

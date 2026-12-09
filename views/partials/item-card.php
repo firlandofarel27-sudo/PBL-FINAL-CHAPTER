@@ -14,7 +14,7 @@ use App\Core\Auth;
  *
  * @var array<string, mixed>  $item
  * @var string                $kind  'barang' atau 'fasilitas'
- * @var bool                  $bisaKlaim
+ * @var bool                  $punyaKlaimAktif  pengguna sudah punya klaim Diajukan untuk barang ini
  */
 
 $isBarang = ($kind ?? 'barang') === 'barang';
@@ -31,7 +31,13 @@ $tanggal = $isBarang ? $item['tanggal'] : $item['tanggal_lapor'];
 $kode    = $isBarang ? 'TP-' . $id : 'FS-' . $id;
 $tautan  = url(($isBarang ? '/laporan/barang/' : '/laporan/fasilitas/') . $id);
 $foto    = upload_url($item['foto'] ?? null);
-$bisaKlaim = $bisaKlaim ?? ($isBarang && $jenis === 'Found' && $status === 'Tersedia');
+
+/* Satu aturan untuk semua halaman. Tanpa `$punyaKlaimAktif` tombol tetap
+   muncul dan server menolaknya dengan pesan yang sama, bukan diam-diam. */
+$alasanKlaim = $isBarang
+    ? App\Services\ClaimService::alasanTidakBisaDiklaim($item, Auth::id(), $punyaKlaimAktif ?? false)
+    : null;
+$bisaKlaim = $isBarang && $alasanKlaim === null;
 
 $badgeKls = match (true) {
     !$isBarang        => '',
@@ -52,9 +58,11 @@ $detail = [
     'foto'       => $foto,
     'pelapor'    => Auth::check() ? (string) ($item['nama_pelapor'] ?? '-') : null,
     'tautan'     => $tautan,
+    'ambil'      => $isBarang ? tempat_ambil($status) : null,
     'klaim'      => $bisaKlaim ? url('/klaim/baru/' . $id) : null,
     'klaimLabel' => Auth::check() ? 'Ajukan klaim' : 'Masuk untuk mengklaim',
 ];
+$tempatAmbil = $isBarang ? tempat_ambil($status) : null;
 ?>
 <article class="item-card">
     <div class="item-photo">
@@ -83,6 +91,9 @@ $detail = [
         <p>
             ⌖ <?= e($tempat === '' ? 'Lokasi belum diisi' : $tempat) ?><br>
             ◷ <?= e(tanggal_id($tanggal === null ? null : (string) $tanggal)) ?>
+            <?php if ($tempatAmbil !== null): ?>
+                <br>◈ Ambil di: <b><?= e($tempatAmbil) ?></b>
+            <?php endif; ?>
         </p>
 
         <div class="item-foot">

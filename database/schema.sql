@@ -23,7 +23,13 @@ BEGIN
     END IF;
 
     IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'status_barang') THEN
-        CREATE TYPE status_barang AS ENUM ('Menunggu Verifikasi', 'Tersedia', 'Selesai');
+        CREATE TYPE status_barang AS ENUM (
+            'Menunggu Verifikasi',
+            'Tersedia',
+            'Sudah di OB',
+            'Sudah di Satpam',
+            'Selesai'
+        );
     END IF;
 
     IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'status_perbaikan') THEN
@@ -78,7 +84,16 @@ CREATE TABLE IF NOT EXISTS barang (
     foto            text,
     status          status_barang DEFAULT 'Menunggu Verifikasi',
     prioritas       boolean NOT NULL DEFAULT false,
-    pelapor_id      varchar(50) REFERENCES users(nim) ON DELETE CASCADE
+    pelapor_id      varchar(50) REFERENCES users(nim) ON DELETE CASCADE,
+
+    /* Status menyatakan keberadaan barang. `Tersedia` (ada di posko) hanya
+       masuk akal untuk barang temuan; laporan kehilangan yang barangnya
+       sudah dititipkan memakai `Sudah di OB` / `Sudah di Satpam`. */
+    CONSTRAINT barang_status_sesuai_jenis
+        CHECK (
+            (jenis = 'Found' AND status IN ('Menunggu Verifikasi', 'Tersedia', 'Sudah di OB', 'Sudah di Satpam', 'Selesai'))
+            OR (jenis = 'Lost' AND status IN ('Menunggu Verifikasi', 'Sudah di OB', 'Sudah di Satpam', 'Selesai'))
+        )
 );
 
 CREATE INDEX IF NOT EXISTS barang_status_idx ON barang (status);
