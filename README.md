@@ -172,7 +172,7 @@ flowchart TB
     A1[Beranda] --> A2[Manajemen laporan]
     A2 -->|Menunggu Verifikasi ke Tersedia| A3[Barang bisa diklaim]
     A1 --> A4[Verifikasi klaim]
-    A4 -->|kode tiket + kode redeem| A5[Klaim disetujui, barang Selesai]
+    A4 -->|kode tiket + kode redeem + foto serah terima| A5[Klaim disetujui, barang Selesai]
     A1 --> A6[Kerusakan fasilitas]
     A1 --> A7[Analitik]
   end
@@ -192,8 +192,14 @@ flowchart TB
 - Satu pengguna satu klaim aktif per barang (dijaga juga oleh *partial unique index*).
 - Kode redeem 5 karakter di-`password_hash`, hanya ditampilkan **sekali**, berlaku 24 jam.
 - Klaim yang lewat 24 jam otomatis `Ditolak` (lazy expiry di setiap request klaim).
-- Persetujuan hanya lewat kode redeem; setelah disetujui barang jadi `Selesai` dan
-  klaim pending lain pada barang itu otomatis ditolak.
+- Persetujuan hanya lewat kode redeem **dan** foto serah terima (wajib): foto
+  pengambil barang bersama petugas/satpam, disimpan di `bukti_serah_terima`.
+  Tanpa foto, serah terima ditolak server dan status klaim tidak berubah.
+- Petugas dapat menolak klaim beralasan langsung dari `/verifikasi`; barang tetap
+  `Tersedia` agar pengklaim lain masih bisa diproses.
+- Setelah disetujui barang jadi `Selesai`, klaim pending lain pada barang itu
+  otomatis ditolak, dan foto serah terima tampil di panel verifikasi, detail tiket,
+  serta `/admin/klaim`.
 - Admin **tidak** bisa menandai barang temuan `Selesai` secara manual — status itu
   hanya lahir dari redeem.
 
