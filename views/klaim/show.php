@@ -34,9 +34,18 @@ $ditolak = $status === 'Ditolak';
             </small>
         </div>
 
-        <p class="muted" style="font-size:11px;margin:0">
-            Kode tidak dapat ditampilkan ulang karena hanya hash-nya yang disimpan.
-        </p>
+        <div class="redeem-notice" role="note">
+            <span class="redeem-notice-icon" aria-hidden="true">!</span>
+            <div class="redeem-notice-body">
+                <strong class="redeem-notice-title">Kode ini hanya tampil sekali</strong>
+                <p class="redeem-notice-text">
+                    <b>Salin atau foto kodenya sekarang.</b> Begitu halaman ini ditutup, kode
+                    tidak bisa dimunculkan lagi — server hanya menyimpan sidik jarinya, bukan
+                    kode aslinya. Bila kode hilang, klaim otomatis ditolak setelah
+                    <?= (int) config('app.redeem.ttl_hours') ?> jam.
+                </p>
+            </div>
+        </div>
     </section>
 <?php endif; ?>
 
