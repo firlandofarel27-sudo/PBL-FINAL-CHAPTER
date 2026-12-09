@@ -37,6 +37,7 @@ bisa diakses tanpa sesi.
 
 ```bash
 psql -U postgres -d titipin -f database/2026-11-19_integrasi.sql
+psql -U postgres -d titipin -f database/updatelokasi.sql
 psql -U postgres -d titipin -f database/seed_akun.sql
 ```
 
@@ -77,7 +78,7 @@ app/
   Controllers/         Auth, Dashboard, Katalog, Laporan, Barang, Fasilitas,
                        Klaim, Verifikasi, Profil, Controller
   Controllers/Admin/   BarangAdmin, FasilitasAdmin, KlaimAdmin, User,
-                       Lokasi, Analitik, Pengaturan
+                       Lokasi, Kategori, Analitik, Pengaturan
   Models/              Model (basis), User, Barang, Fasilitas, Klaim,
                        Kategori, Lokasi, Pengaturan
   Services/            ClaimService, UploadService, StatistikService,
@@ -97,6 +98,9 @@ public/                satu-satunya folder yang boleh diakses browser
 database/
   schema.sql                     skema penuh untuk database kosong
   2026-11-19_integrasi.sql       migrasi untuk database yang sudah ada
+  updatelokasi.sql               daftar ruangan resmi Gedung JTI (idempoten)
+  2026-12-09_perbaikan_status_barang.sql  larangan Lost berstatus Tersedia
+  2026-12-09_status_ob_satpam.sql         status titip OB / pos satpam
   seed_akun.sql                  akun Admin, Super Admin, Mahasiswa
 ```
 
@@ -119,12 +123,14 @@ Label "Nama barang" berubah menjadi "Nama fasilitas" saat jenis kerusakan dipili
 
 Lokasi dipilih bertingkat: **lantai** lebih dulu (`Lantai 5 Barat`, `Lantai 6
 Timur`, `Lantai 6 Barat`, `Lantai 7 Timur`, `Lantai 7 Barat`, `Lantai 8 Timur`,
-`Lantai 8 Barat`), lalu **ruangan** pada lantai tersebut.
+`Lantai 8 Barat`, plus `Lantai 1 / Area Utama` untuk pos satpam), lalu
+**ruangan** pada lantai tersebut.
 
 Dropdown ruangan selalu aktif: sebelum lantai dipilih, seluruh ruangan
 ditampilkan; setelah lantai dipilih, daftarnya disaring dan nilai ruangan
-yang tidak lagi cocok dikosongkan. Saat ini setiap lantai berisi
-**Ruangan 1–8** (nama sementara, bisa diganti di `/admin/lokasi`).
+yang tidak lagi cocok dikosongkan. Daftar ruangan resmi (66 baris) berasal
+dari denah Gedung Teknik Sipil / JTI dan dimuat oleh
+`database/updatelokasi.sql`; nama ruangan tetap bisa diubah di `/admin/lokasi`.
 
 ### Kode redeem hanya untuk klaim barang
 
@@ -132,7 +138,20 @@ yang tidak lagi cocok dikosongkan. Saat ini setiap lantai berisi
 |---|---|---|
 | Klaim barang temuan | **ya** — 5 karakter, berlaku 24 jam | admin lewat `/verifikasi` |
 | Laporan kerusakan fasilitas | **tidak** | admin lewat `/admin/fasilitas` (Dilaporkan → Proses Perbaikan → Selesai + catatan teknisi) |
-| Verifikasi laporan barang | tidak | admin lewat `/admin/barang` (Menunggu Verifikasi → Tersedia) |
+| Verifikasi & titip barang | tidak | admin lewat `/admin/barang` (Menunggu Verifikasi → **Tersedia** / **Sudah di OB** / **Sudah di Satpam**) |
+| Penutupan laporan | tidak | admin lewat `/admin/barang` (barang hilang → **Selesai**) |
+
+Status menyatakan **keberadaan barang**, dan status itulah yang membuka klaim:
+
+| Status | Tempat pengambilan |
+|---|---|
+| `Tersedia` | Posko penemuan Gedung Rektorat Lt. 1 |
+| `Sudah di OB` | OB (Office Boy) Gedung JTI |
+| `Sudah di Satpam` | Pos Satpam Utama JTI |
+
+`Menunggu Verifikasi` belum bisa diklaim, `Selesai` sudah selesai. Barang hilang
+tidak boleh berstatus `Tersedia` — dijaga `BarangAdminController::updateStatus()`
+dan `CHECK` constraint `barang_status_sesuai_jenis`.
 
 ### Notifikasi
 
@@ -170,7 +189,7 @@ flowchart TB
 
   subgraph A[Admin — wajib login]
     A1[Beranda] --> A2[Manajemen laporan]
-    A2 -->|Menunggu Verifikasi ke Tersedia| A3[Barang bisa diklaim]
+    A2 -->|titip ke posko / OB / satpam| A3[Barang bisa diklaim]
     A1 --> A4[Verifikasi klaim]
     A4 -->|kode tiket + kode redeem + foto serah terima| A5[Klaim disetujui, barang Selesai]
     A1 --> A6[Kerusakan fasilitas]
@@ -180,14 +199,16 @@ flowchart TB
   subgraph S[Super Admin — wajib login]
     S1[Beranda] --> S2[Manajemen pengguna]
     S1 --> S3[Lokasi & unit]
+    S1 --> S5[Kategori]
     S1 --> S4[Pengaturan sistem]
   end
 ```
 
 ### Aturan klaim (dijaga di `app/Services/ClaimService.php`)
 
-- Hanya barang `Found` dengan status `Tersedia` yang bisa diklaim.
+- Barang bisa diklaim ketika statusnya `Tersedia`, `Sudah di OB`, atau `Sudah di Satpam` — berlaku untuk barang temuan maupun barang hilang.
 - Pelapor tidak boleh mengklaim barangnya sendiri.
+- Tombol **Klaim** di katalog, beranda, dan detail memakai satu fungsi yang sama (`ClaimService::alasanTidakBisaDiklaim()`); bila tidak bisa diklaim, detail menampilkan alasannya.
 - Bukti kepemilikan **wajib** (maks 5 MB, JPG/PNG).
 - Satu pengguna satu klaim aktif per barang (dijaga juga oleh *partial unique index*).
 - Kode redeem 5 karakter di-`password_hash`, hanya ditampilkan **sekali**, berlaku 24 jam.
@@ -196,7 +217,7 @@ flowchart TB
   pengambil barang bersama petugas/satpam, disimpan di `bukti_serah_terima`.
   Tanpa foto, serah terima ditolak server dan status klaim tidak berubah.
 - Petugas dapat menolak klaim beralasan langsung dari `/verifikasi`; barang tetap
-  `Tersedia` agar pengklaim lain masih bisa diproses.
+  status barang agar pengklaim lain masih bisa diproses.
 - Setelah disetujui barang jadi `Selesai`, klaim pending lain pada barang itu
   otomatis ditolak, dan foto serah terima tampil di panel verifikasi, detail tiket,
   serta `/admin/klaim`.
@@ -215,9 +236,10 @@ flowchart TB
 | Enum status | tetap 3 nilai DB | `Prioritas` jadi kolom `boolean`, `Diproses` dipetakan ke `Diajukan` |
 | Jenis laporan | satu formulir untuk 3 jenis | pengguna tidak perlu berpindah halaman; tabel tujuan dipilih otomatis |
 | Lokasi | dropdown bertingkat: lantai → ruangan | `lokasi.gedung` menyimpan lantai; baris lama dinonaktifkan (`aktif = false`) agar riwayat tetap utuh |
+| Kategori | hapus permanen hanya bila belum dipakai | tidak ada kolom status; `ON DELETE SET NULL` akan mengosongkan kategori laporan lama |
 | Jam kejadian | kolom `waktu_kejadian` (teks pilihan) | mengikuti dropdown lama, tanpa parsing tanggal |
 | Detail lokasi | kolom `lokasi_detail` | mempertahankan field "detail lokasi spesifik" |
-| Super Admin | nilai enum baru | menu manajemen pengguna/lokasi/pengaturan hanya untuknya |
+| Super Admin | nilai enum baru | menu manajemen pengguna/lokasi/kategori/pengaturan hanya untuknya |
 | Hapus user | tetap `ON DELETE CASCADE` | belum diubah; lihat bagian 7 |
 | CSV | `fputcsv` + escape formula | mencegah CSV injection |
 
