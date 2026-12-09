@@ -76,6 +76,13 @@ $router->get('/admin/lokasi/{id}/ubah', 'Admin\LokasiController@editForm', ['rol
 $router->post('/admin/lokasi/{id}', 'Admin\LokasiController@update', ['role:Super Admin']);
 $router->post('/admin/lokasi/{id}/hapus', 'Admin\LokasiController@destroy', ['role:Super Admin']);
 
+$router->get('/admin/kategori', 'Admin\KategoriController@index', ['role:Super Admin']);
+$router->get('/admin/kategori/baru', 'Admin\KategoriController@createForm', ['role:Super Admin']);
+$router->post('/admin/kategori', 'Admin\KategoriController@store', ['role:Super Admin']);
+$router->get('/admin/kategori/{id}/ubah', 'Admin\KategoriController@editForm', ['role:Super Admin']);
+$router->post('/admin/kategori/{id}', 'Admin\KategoriController@update', ['role:Super Admin']);
+$router->post('/admin/kategori/{id}/hapus', 'Admin\KategoriController@destroy', ['role:Super Admin']);
+
 $router->get('/admin/analitik', 'Admin\AnalitikController@index', ['role:Admin,Super Admin']);
 $router->get('/admin/pengaturan', 'Admin\PengaturanController@index', ['role:Super Admin']);
 $router->post('/admin/pengaturan', 'Admin\PengaturanController@update', ['role:Super Admin']);
