@@ -77,6 +77,7 @@ return [
             ['pengguna', '♙', 'Manajemen User', '/admin/pengguna'],
             ['laporan', '▤', 'Semua Laporan', '/admin/barang'],
             ['lokasi', '⌖', 'Lokasi & Unit', '/admin/lokasi'],
+            ['kategori', '▩', 'Kategori', '/admin/kategori'],
             ['analitik', '▥', 'Analitik Sistem', '/admin/analitik'],
             ['pengaturan', '⚙', 'Pengaturan', '/admin/pengaturan'],
         ],
