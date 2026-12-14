@@ -782,6 +782,30 @@ html.sidebar-collapsed .collapse-icon { transform: rotate(180deg); }
 
 .upload input { max-width: 100%; margin-top: 10px; }
 
+/* Daftar tiket klaim: dua kartu per baris agar tidak terlalu lebar */
+.klaim-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.klaim-grid .panel {
+  margin-bottom: 0;
+  padding: 16px;
+  min-width: 0;
+}
+
+.klaim-grid .timeline {
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.klaim-grid .timeline-step {
+  padding: 9px 8px;
+  font-size: 9px;
+}
+
 .timeline {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -902,6 +926,7 @@ html.sidebar-collapsed .collapse-icon { transform: rotate(180deg); }
      supaya tidak ada ruang kosong di kanannya. */
   .stats-3 > .stat-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .item-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .klaim-grid { grid-template-columns: 1fr; }
   .dashboard-grid { grid-template-columns: 1fr; }
   .topbar { padding: 0 22px; }
 }
@@ -1066,17 +1091,22 @@ html.sidebar-collapsed .collapse-icon { transform: rotate(180deg); }
   color: #e67e22;
 }
 
-.item-type-badge {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-}
-
+/* Badge jenis di pojok kiri atas dan badge status di pojok kanan atas.
+   line-height dan font-size di-reset karena .item-photo mewarisi
+   font-size 58px yang membuat badge terdorong turun dari sudut. */
+.item-type-badge,
 .item-status-badge {
   position: absolute;
   top: 12px;
-  right: 12px;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  line-height: 1;
+  z-index: 2;
 }
+
+.item-type-badge { left: 12px; }
+.item-status-badge { right: 12px; }
 
 /* --- TAB SWITCHER (Katalog) --- */
 
