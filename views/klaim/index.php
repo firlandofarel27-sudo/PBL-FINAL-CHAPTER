@@ -53,13 +53,14 @@ declare(strict_types=1);
         <a class="btn primary" href="<?= url('/katalog') ?>">Jelajahi katalog</a>
     </div>
 <?php else: ?>
+    <div class="klaim-grid">
     <?php foreach ($klaim as $item): ?>
         <?php
         $status  = (string) $item['status_klaim'];
         $selesai = $status === 'Disetujui';
         $ditolak = $status === 'Ditolak';
         ?>
-        <section class="panel" style="max-width:720px;margin-bottom:16px">
+        <section class="panel">
             <div class="section-head">
                 <h2 style="font-size:15px"><?= e($item['nama_barang']) ?></h2>
                 <span class="status <?= e(status_class($status)) ?>">
@@ -108,4 +109,5 @@ declare(strict_types=1);
             </div>
         </section>
     <?php endforeach; ?>
+    </div>
 <?php endif; ?>
