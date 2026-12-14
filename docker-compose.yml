@@ -1,0 +1,51 @@
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: titipin-app
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:8080:80"
+
+    volumes:
+      - ./:/var/www/html
+      - ./public/uploads:/var/www/html/public/uploads
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    networks:
+      - titipin-network
+
+  db:
+    image: postgres:17
+    container_name: titipin-db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: titipin
+      POSTGRES_USER: titipin_user
+      POSTGRES_PASSWORD: ${DB_PASS:?DB_PASS belum diisi}
+
+    volumes:
+      - titipin-postgres-data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U titipin_user -d titipin"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+    networks:
+      - titipin-network
+
+volumes:
+  titipin-postgres-data:
+
+networks:
+  titipin-network:
+    driver: bridge
