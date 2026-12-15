@@ -61,11 +61,11 @@ declare(strict_types=1);
         </div>
 
         <div class="field">
-            <label for="jurusan">Jurusan</label>
-            <select id="jurusan" name="jurusan">
-                <option value="">Pilih jurusan</option>
+            <label for="Program Studi">Program Studi</label>
+            <select id="Program Studi" name="Program Studi">
+                <option value="">Pilih program studi</option>
                 <?php foreach (['Teknik Informatika', 'Sistem Informasi Bisnis'] as $opsi): ?>
-                    <option value="<?= e($opsi) ?>" <?= old('jurusan') === $opsi ? 'selected' : '' ?>>
+                    <option value="<?= e($opsi) ?>" <?= old('Program Studi') === $opsi ? 'selected' : '' ?>>
                         <?= e($opsi) ?>
                     </option>
                 <?php endforeach; ?>
