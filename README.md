@@ -38,6 +38,7 @@ bisa diakses tanpa sesi.
 ```bash
 psql -U postgres -d titipin -f database/2026-11-19_integrasi.sql
 psql -U postgres -d titipin -f database/updatelokasi.sql
+psql -U postgres -d titipin -f database/2026-12-15_tukar_sisi_lantai_7_8.sql
 psql -U postgres -d titipin -f database/seed_akun.sql
 ```
 
@@ -99,6 +100,7 @@ database/
   schema.sql                     skema penuh untuk database kosong
   2026-11-19_integrasi.sql       migrasi untuk database yang sudah ada
   updatelokasi.sql               daftar ruangan resmi Gedung JTI (idempoten)
+  2026-12-15_tukar_sisi_lantai_7_8.sql  koreksi sisi ruangan Lantai 7 dan 8 (idempoten)
   2026-12-09_perbaikan_status_barang.sql  larangan Lost berstatus Tersedia
   2026-12-09_status_ob_satpam.sql         status titip OB / pos satpam
   seed_akun.sql                  akun Admin, Super Admin, Mahasiswa
