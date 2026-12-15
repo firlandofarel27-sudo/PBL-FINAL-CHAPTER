@@ -61,60 +61,99 @@ insert into seed_lokasi (nama_lokasi, gedung) values
     -- ==========================================
     -- LANTAI 7 (Gedung Teknik Sipil / JTI)
     -- ==========================================
-    -- Sisi Timur (kiri denah)
-    ('LPR 2 (Lab Pemrograman 2)', 'Lantai 7 Timur'),
-    ('LPR 4 (Lab Pemrograman 4)', 'Lantai 7 Timur'),
-    ('LPR 6 (Lab Pemrograman 6)', 'Lantai 7 Timur'),
-    ('LPR 7 (Lab Pemrograman 7)', 'Lantai 7 Timur'),
-    ('Ruang Server', 'Lantai 7 Timur'),
-    ('LPR 1 (Lab Pemrograman 1)', 'Lantai 7 Timur'),
-    ('LPR 3 (Lab Pemrograman 3)', 'Lantai 7 Timur'),
-    ('LPR 5 (Lab Pemrograman 5)', 'Lantai 7 Timur'),
-    ('LKJ 1 (Lab Komputer Jaringan 1)', 'Lantai 7 Timur'),
-    ('Toilet Lantai 7 Timur', 'Lantai 7 Timur'),
-    -- Sisi Barat (kanan denah)
-    ('Ruang Teknisi Lantai 7', 'Lantai 7 Barat'),
-    ('LPR 8 (Lab Pemrograman 8)', 'Lantai 7 Barat'),
-    ('LIG 1 (Lab Visi Komputer / Grafika 1)', 'Lantai 7 Barat'),
-    ('LIG 2 (Lab Visi Komputer / Grafika 2)', 'Lantai 7 Barat'),
-    ('LAI 1 (Lab Kecerdasan Buatan 1)', 'Lantai 7 Barat'),
-    ('LKJ 2 (Lab Komputer Jaringan 2)', 'Lantai 7 Barat'),
-    ('LKJ 3 (Lab Komputer Jaringan 3)', 'Lantai 7 Barat'),
-    ('LERP 1 (Lab ERP 1)', 'Lantai 7 Barat'),
-    ('LPY 4 (Lab Proyek 4)', 'Lantai 7 Barat'),
+    -- Sisi Barat
+    ('LPR 2 (Lab Pemrograman 2)', 'Lantai 7 Barat'),
+    ('LPR 4 (Lab Pemrograman 4)', 'Lantai 7 Barat'),
+    ('LPR 6 (Lab Pemrograman 6)', 'Lantai 7 Barat'),
+    ('LPR 7 (Lab Pemrograman 7)', 'Lantai 7 Barat'),
+    ('Ruang Server', 'Lantai 7 Barat'),
+    ('LPR 1 (Lab Pemrograman 1)', 'Lantai 7 Barat'),
+    ('LPR 3 (Lab Pemrograman 3)', 'Lantai 7 Barat'),
+    ('LPR 5 (Lab Pemrograman 5)', 'Lantai 7 Barat'),
+    ('LKJ 1 (Lab Komputer Jaringan 1)', 'Lantai 7 Barat'),
     ('Toilet Lantai 7 Barat', 'Lantai 7 Barat'),
+    -- Sisi Timur
+    ('Ruang Teknisi Lantai 7', 'Lantai 7 Timur'),
+    ('LPR 8 (Lab Pemrograman 8)', 'Lantai 7 Timur'),
+    ('LIG 1 (Lab Visi Komputer / Grafika 1)', 'Lantai 7 Timur'),
+    ('LIG 2 (Lab Visi Komputer / Grafika 2)', 'Lantai 7 Timur'),
+    ('LAI 1 (Lab Kecerdasan Buatan 1)', 'Lantai 7 Timur'),
+    ('LKJ 2 (Lab Komputer Jaringan 2)', 'Lantai 7 Timur'),
+    ('LKJ 3 (Lab Komputer Jaringan 3)', 'Lantai 7 Timur'),
+    ('LERP 1 (Lab ERP 1)', 'Lantai 7 Timur'),
+    ('LPY 4 (Lab Proyek 4)', 'Lantai 7 Timur'),
+    ('Toilet Lantai 7 Timur', 'Lantai 7 Timur'),
 
     -- ==========================================
     -- LANTAI 8 (Gedung Teknik Sipil / JTI)
     -- ==========================================
-    -- Sisi Timur (kiri denah)
-    ('IS (Lab Information System)', 'Lantai 8 Timur'),
-    ('DT (Lab Data Technology)', 'Lantai 8 Timur'),
-    ('Studio', 'Lantai 8 Timur'),
-    ('NCS (Lab Network & Cyber Security)', 'Lantai 8 Timur'),
-    ('Toilet Lantai 8 Timur', 'Lantai 8 Timur'),
-    ('IVSS (Lab Intelligent Vision & Smart System)', 'Lantai 8 Timur'),
-    ('BA (Lab Business Analytics)', 'Lantai 8 Timur'),
-    ('SE (Lab Software Engineering)', 'Lantai 8 Timur'),
-    ('MMT (Lab Multimedia)', 'Lantai 8 Timur'),
-    ('R. Rapat (Ruang Rapat)', 'Lantai 8 Timur'),
-    -- Sisi Barat (kanan denah)
+    -- Sisi Barat
+    ('IS (Lab Information System)', 'Lantai 8 Barat'),
+    ('DT (Lab Data Technology)', 'Lantai 8 Barat'),
+    ('Studio', 'Lantai 8 Barat'),
+    ('NCS (Lab Network & Cyber Security)', 'Lantai 8 Barat'),
     ('Toilet Lantai 8 Barat', 'Lantai 8 Barat'),
-    ('RT.9 (Ruang Teori 9)', 'Lantai 8 Barat'),
-    ('RT.8 (Ruang Teori 8)', 'Lantai 8 Barat'),
-    ('Auditorium', 'Lantai 8 Barat'),
-    ('Kantin Lantai 8', 'Lantai 8 Barat'),
+    ('IVSS (Lab Intelligent Vision & Smart System)', 'Lantai 8 Barat'),
+    ('BA (Lab Business Analytics)', 'Lantai 8 Barat'),
+    ('SE (Lab Software Engineering)', 'Lantai 8 Barat'),
+    ('MMT (Lab Multimedia)', 'Lantai 8 Barat'),
+    ('R. Rapat (Ruang Rapat)', 'Lantai 8 Barat'),
+    -- Sisi Timur
+    ('Toilet Lantai 8 Timur', 'Lantai 8 Timur'),
+    ('RT.9 (Ruang Teori 9)', 'Lantai 8 Timur'),
+    ('RT.8 (Ruang Teori 8)', 'Lantai 8 Timur'),
+    ('Auditorium', 'Lantai 8 Timur'),
+    ('Kantin Lantai 8', 'Lantai 8 Timur'),
 
     -- ==========================================
     -- POS PENJAGAAN & AREA UMUM JTI
     -- ==========================================
     ('Pos Satpam Utama JTI', 'Lantai 1 / Area Utama');
 
--- 2. Nonaktifkan seluruh lokasi lama (placeholder "Ruangan 1-8"),
+-- 2. Koreksi sisi ruangan Lantai 7 dan 8 untuk database yang masih
+--    memakai penempatan lama. Penjaga EXISTS membuat blok ini hanya
+--    berjalan sekali sehingga berkas tetap idempoten.
+update lokasi
+set gedung = case gedung
+        when 'Lantai 7 Timur' then 'Lantai 7 Barat'
+        when 'Lantai 7 Barat' then 'Lantai 7 Timur'
+        else gedung
+    end,
+    nama_lokasi = case nama_lokasi
+        when 'Toilet Lantai 7 Timur' then 'Toilet Lantai 7 Barat'
+        when 'Toilet Lantai 7 Barat' then 'Toilet Lantai 7 Timur'
+        else nama_lokasi
+    end
+where gedung in ('Lantai 7 Timur', 'Lantai 7 Barat')
+  and exists (
+      select 1 from lokasi
+      where nama_lokasi = 'LPR 2 (Lab Pemrograman 2)'
+        and gedung = 'Lantai 7 Timur'
+  );
+
+update lokasi
+set gedung = case gedung
+        when 'Lantai 8 Timur' then 'Lantai 8 Barat'
+        when 'Lantai 8 Barat' then 'Lantai 8 Timur'
+        else gedung
+    end,
+    nama_lokasi = case nama_lokasi
+        when 'Toilet Lantai 8 Timur' then 'Toilet Lantai 8 Barat'
+        when 'Toilet Lantai 8 Barat' then 'Toilet Lantai 8 Timur'
+        else nama_lokasi
+    end
+where gedung in ('Lantai 8 Timur', 'Lantai 8 Barat')
+  and exists (
+      select 1 from lokasi
+      where nama_lokasi = 'IS (Lab Information System)'
+        and gedung = 'Lantai 8 Timur'
+  );
+
+-- 3. Nonaktifkan seluruh lokasi lama (placeholder "Ruangan 1-8"),
 --    tanpa menghapusnya agar riwayat laporan tetap terbaca.
 update lokasi set aktif = false;
 
--- 3. Tambahkan ruangan yang belum ada.
+-- 4. Tambahkan ruangan yang belum ada.
 insert into lokasi (nama_lokasi, gedung, aktif)
 select s.nama_lokasi, s.gedung, true
 from seed_lokasi s
@@ -123,7 +162,7 @@ where not exists (
     where l.nama_lokasi = s.nama_lokasi and l.gedung = s.gedung
 );
 
--- 4. Aktifkan kembali ruangan resmi yang mungkin pernah dinonaktifkan.
+-- 5. Aktifkan kembali ruangan resmi yang mungkin pernah dinonaktifkan.
 update lokasi l
 set aktif = true
 from seed_lokasi s
