@@ -32,7 +32,7 @@ declare(strict_types=1);
             <h2><?= e((string) $user['nama_lengkap']) ?></h2>
             <p class="muted">
                 <?= e((string) $user['role']) ?> ·
-                <?= e((string) ($user['jurusan'] ?: 'Kampus')) ?>
+                <?= e((string) ($user['Program Studi'] ?: 'Kampus')) ?>
                 <?php if (!empty($user['kelas'])): ?>
                     · <?= e((string) $user['kelas']) ?>
                 <?php endif; ?>
@@ -88,9 +88,9 @@ declare(strict_types=1);
             </div>
 
             <div class="field">
-                <label for="jurusan">Jurusan</label>
-                <input id="jurusan" name="jurusan"
-                       value="<?= e((string) ($user['jurusan'] ?? '')) ?>"
+                <label for="Program Studi">Program Studi</label>
+                <input id="Program Studi" name="Program Studi"
+                       value="<?= e((string) ($user['Program Studi'] ?? '')) ?>"
                        placeholder="Teknik Informatika">
             </div>
 
