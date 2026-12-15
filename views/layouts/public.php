@@ -75,7 +75,7 @@ $navFasilitas = $aktif === 'katalog' && $tabAktif === 'fasilitas';
         <b><?= e(config('app.name')) ?></b> · <?= e(config('app.tagline')) ?>
     </div>
     <div class="muted" style="font-size:11px">
-        Pengambilan barang: posko penemuan Gedung Rektorat Lt. 1 · OB Gedung JTI · Pos Satpam Utama JTI
+        Pengambilan barang: posko penemuan Gedung Jurusan Teknologi Informasi Lt. 1 · OB Gedung JTI · Pos Satpam Utama JTI
     </div>
 </footer>
 
